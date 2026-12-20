@@ -1,0 +1,2 @@
+ref,matter_ref,title,start_time,end_time,status,event_type_id,staff_attend,location
+e1,m1,Preliminary conference,2023-09-12T09:30:00-04:00,2023-09-12T10:30:00-04:00,confirmed,50,ann.attorney@example.com|pat.paralegal@example.com,Kings County Supreme Court

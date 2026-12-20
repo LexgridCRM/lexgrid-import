@@ -1,0 +1,2 @@
+ref,title,matter_number,billing_method,contingency_rate,lead_attorney,practice_area_id,matter_stage_id,office_id,date_opened,tags,created_by,created_at,cf.court,cf.incident_date
+m1,Doe v. Acme Insurance,2023-0001,contingency,33.33,ann.attorney@example.com,10,21,1,2023-02-01,pi|auto,ann.attorney@example.com,2023-02-01T10:30:00-05:00,Kings County Supreme,2023-01-20T08:15:00-05:00

@@ -1,0 +1,2 @@
+ref,lead_type,first_name,last_name,status,phone,lead_details,practice_area_id,assigned_to,date_added
+l1,contact,Sam,Smith,new,+12025550145,Rear-ended on the highway on 2024-05-02,10,ann.attorney@example.com,2024-05-03

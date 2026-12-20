@@ -1,0 +1,3 @@
+ref,first_name,last_name,phone,email,date_of_birth,source_id,group_ids,language,address,city,state,zipcode,country,created_by,created_at,cf.referral_note
+c1,Jane,Doe,+12025550123,jane.doe@example.com,1985-04-12,30,60,English|Spanish,1 Main St,Brooklyn,NY,11201,US,pat.paralegal@example.com,2023-02-01T10:00:00-05:00,Found us on Google
+c2,John,Roe,,,,,,,,,,,,,,

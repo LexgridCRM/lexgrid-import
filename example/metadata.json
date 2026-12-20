@@ -1,0 +1,21 @@
+{
+  "templateVersion": "1",
+  "teamID": 1,
+  "exportedAt": "2026-01-15T12:00:00Z",
+  "members": [
+    { "email": "ann.attorney@example.com", "userID": "user_ann", "name": "Ann Attorney" },
+    { "email": "pat.paralegal@example.com", "userID": "user_pat", "name": "Pat Paralegal" }
+  ],
+  "customFields": [
+    { "entity": "contact", "key": "referral_note", "label": "Referral note", "type": "text" },
+    { "entity": "matter", "key": "court", "label": "Court", "type": "dropdown", "options": ["Kings County Supreme", "Queens County Supreme"] },
+    { "entity": "matter", "key": "incident_date", "label": "Incident date", "type": "date" }
+  ],
+  "offices": [{ "id": 1, "name": "Main Office" }],
+  "practiceAreas": [{ "id": 10, "name": "Personal Injury" }, { "id": 11, "name": "Family Law" }],
+  "matterStages": [{ "id": 20, "stage": "Intake" }, { "id": 21, "stage": "Discovery" }, { "id": 22, "stage": "Settled" }],
+  "referenceSources": [{ "id": 30, "name": "Google" }, { "id": 31, "name": "Referral" }],
+  "industries": [{ "id": 40, "name": "Insurance" }],
+  "eventTypes": [{ "id": 50, "name": "Court Date" }, { "id": 51, "name": "Consultation" }],
+  "contactGroups": [{ "id": 60, "name": "Clients" }]
+}
