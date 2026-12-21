@@ -38,6 +38,7 @@ type Record struct {
 
 type column struct {
 	name  string
+	label string
 	index []int
 }
 
@@ -65,7 +66,7 @@ func columns(t reflect.Type) (cols []column, custom []int) {
 			case customTag:
 				custom = idx
 			default:
-				cols = append(cols, column{tag, idx})
+				cols = append(cols, column{tag, f.Tag.Get("name"), idx})
 			}
 		}
 	}
@@ -111,12 +112,17 @@ func (e Entity) Read(r io.Reader) ([]Record, []Issue) {
 
 	cols, customIdx := columns(e.row)
 	byName := make(map[string]column, len(cols))
+	labels := make(map[string]bool)
 	for _, c := range cols {
 		byName[c.name] = c
+		if c.label != "" {
+			labels[c.label] = true
+		}
 	}
 
 	var issues []Issue
 	plan := make([]*column, len(header))
+	skip := make([]bool, len(header))
 	seen := make(map[string]bool, len(header))
 	for i, h := range header {
 		h = strings.TrimSpace(strings.TrimPrefix(h, "\uFEFF"))
@@ -128,6 +134,10 @@ func (e Entity) Read(r io.Reader) ([]Record, []Issue) {
 		seen[h] = true
 		if c, ok := byName[h]; ok {
 			plan[i] = &c
+			continue
+		}
+		if labels[h] {
+			skip[i] = true
 			continue
 		}
 		if customIdx != nil && strings.HasPrefix(h, customPrefix) && len(h) > len(customPrefix) {
@@ -166,7 +176,7 @@ func (e Entity) Read(r io.Reader) ([]Record, []Issue) {
 		bad := false
 		for i, raw := range rec {
 			raw = strings.TrimSpace(raw)
-			if raw == "" {
+			if raw == "" || skip[i] {
 				continue
 			}
 			if plan[i] == nil {

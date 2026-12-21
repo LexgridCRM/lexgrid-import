@@ -68,12 +68,12 @@ type ContactRow struct {
 	PassportNumber         *string      `csv:"passport_number" validate:"omitempty,max=9,alphanum"`
 	DriversLicense         *string      `csv:"drivers_license" validate:"omitempty,max=15,alphanum"`
 	TaxID                  *string      `csv:"tax_id" validate:"omitempty,max=20,alphanum"`
-	IndustryID             *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries"`
+	IndustryID             *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries" name:"industry"`
 	Budget                 *int64       `csv:"budget"`
 	LastContactDate        *models.Date `csv:"last_contact_date"`
 	NextFollowUpDate       *models.Date `csv:"next_follow_up_date"`
-	SourceID               *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources"`
-	GroupIDs               []int64      `csv:"group_ids" validate:"omitempty,dive,gt=0" lookup:"contactGroups"`
+	SourceID               *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
+	GroupIDs               []int64      `csv:"group_ids" validate:"omitempty,dive,gt=0" lookup:"contactGroups" name:"groups"`
 	Tags                   []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Aliases                []string     `csv:"aliases" validate:"omitempty,dive,max=100"`
 	AddressCols
@@ -94,8 +94,8 @@ type LeadRow struct {
 	LeadDetails       string       `csv:"lead_details" validate:"required,max=5000"`
 	MatterDescription *string      `csv:"matter_description" validate:"omitempty,max=5000"`
 	ReferredBy        *string      `csv:"referred_by" validate:"omitempty,max=100"`
-	SourceID          *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources"`
-	PracticeAreaID    *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas"`
+	SourceID          *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
+	PracticeAreaID    *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
 	PotentialValue    *int64       `csv:"potential_value" validate:"omitempty,gte=0"`
 	AssignedTo        []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	Tags              []string     `csv:"tags" validate:"omitempty,dive,max=50"`
@@ -113,9 +113,9 @@ type MatterRow struct {
 	ContingencyRate *float64     `csv:"contingency_rate" validate:"omitempty,gte=0,lte=99.99"`
 	FeeAmount       *float64     `csv:"fee_amount" validate:"omitempty,gte=0"`
 	LeadAttorney    *string      `csv:"lead_attorney" validate:"omitempty,email" member:"true"`
-	PracticeAreaID  *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas"`
-	MatterStageID   *int64       `csv:"matter_stage_id" validate:"omitempty,gt=0" lookup:"matterStages"`
-	OfficeID        *int64       `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices"`
+	PracticeAreaID  *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
+	MatterStageID   *int64       `csv:"matter_stage_id" validate:"omitempty,gt=0" lookup:"matterStages" name:"matter_stage"`
+	OfficeID        *int64       `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	DateOpened      *models.Date `csv:"date_opened"`
 	DateClosed      *models.Date `csv:"date_closed"`
 	Tags            []string     `csv:"tags" validate:"omitempty,dive,max=50"`
@@ -144,7 +144,7 @@ type MatterStaffRow struct {
 type StageHistoryRow struct {
 	Ref         string     `csv:"ref" validate:"required,max=255"`
 	MatterRef   string     `csv:"matter_ref" validate:"required,max=255" ref:"matters"`
-	StageID     int64      `csv:"stage_id" validate:"required,gt=0" lookup:"matterStages"`
+	StageID     int64      `csv:"stage_id" validate:"required,gt=0" lookup:"matterStages" name:"stage"`
 	Description *string    `csv:"description" validate:"omitempty,max=1000"`
 	CreatedAt   *time.Time `csv:"created_at"`
 }
@@ -175,8 +175,8 @@ type EventRow struct {
 	StartTime   time.Time `csv:"start_time" validate:"required"`
 	EndTime     time.Time `csv:"end_time" validate:"required,gtefield=StartTime"`
 	Status      *string   `csv:"status" validate:"omitempty,oneof=confirmed tentative cancelled"`
-	EventTypeID *int64    `csv:"event_type_id" validate:"omitempty,gt=0" lookup:"eventTypes"`
-	OfficeID    *int64    `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices"`
+	EventTypeID *int64    `csv:"event_type_id" validate:"omitempty,gt=0" lookup:"eventTypes" name:"event_type"`
+	OfficeID    *int64    `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	StaffAttend []string  `csv:"staff_attend" validate:"omitempty,dive,email" member:"true"`
 	Private     bool      `csv:"private"`
 	Audit
