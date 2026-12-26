@@ -24,10 +24,10 @@ const (
 )
 
 type Issue struct {
-	File   string `json:"file"`
-	Row    int    `json:"row"`
-	Column string `json:"column"`
-	Reason string `json:"reason"`
+	File   string `json:"file" example:"contacts.csv"`
+	Row    int    `json:"row" example:"14"`
+	Column string `json:"column" example:"email"`
+	Reason string `json:"reason" example:"email"`
 }
 
 type Record struct {

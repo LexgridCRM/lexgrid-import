@@ -1,6 +1,7 @@
 package importer
 
 import (
+	"fmt"
 	"reflect"
 	"strings"
 	"time"
@@ -92,4 +93,62 @@ func (e Entity) Spec() []ColumnSpec {
 		out = append(out, ColumnSpec{Column: customPrefix + "<key>", Type: "custom", PointsTo: "metadata.json customFields with entity " + e.Custom})
 	}
 	return out
+}
+
+const columnsGuide = `Each file's first row is the header. Column order doesn't matter, and optional columns can be left out. Leave a cell blank when there is no value.
+
+**Types**
+
+- ` + "`text`" + `: any text.
+- ` + "`integer`" + `, ` + "`number`" + `: ` + "`42`" + `, ` + "`12.5`" + `.
+- ` + "`bool`" + `: ` + "`true`" + ` or ` + "`false`" + `.
+- ` + "`date`" + `: ` + "`2024-03-01`" + `. An RFC 3339 timestamp is also accepted and only its date is kept.
+- ` + "`timestamp`" + `: RFC 3339 with an offset, ` + "`2024-03-01T09:00:00-05:00`" + `.
+- ` + "`list of …`" + `: values separated by ` + "`|`" + `, ` + "`pi|auto`" + `.
+- ` + "`custom`" + `: a custom field, named ` + "`cf.<key>`" + `. Its key and type come from ` + "`metadata.json`" + ` ` + "`customFields`" + `.
+
+**Rules** (validation issues use the same words)
+
+- ` + "`max=N`" + `: at most N characters.
+- ` + "`e164`" + `: phone in E.164, ` + "`+12025550123`" + `.
+- ` + "`email`" + `, ` + "`url`" + `: a valid email address or URL.
+- ` + "`oneof=a b c`" + `: exactly one of the listed values.
+- ` + "`gt=0`" + `, ` + "`gte=0`" + `, ` + "`lte=99.99`" + `: number bounds.
+- ` + "`iso3166_1_alpha2`" + `: two-letter country code, ` + "`US`" + `.
+- ` + "`alphanum`" + `: letters and digits only.
+- ` + "`ssn`" + `: US social security number, ` + "`123-45-6789`" + `.
+- ` + "`ein`" + `: US employer identification number, ` + "`12-3456789`" + `.
+- ` + "`a|b`" + `: either rule, so ` + "`ssn|ein`" + ` takes ` + "`123-45-6789`" + ` or ` + "`12-3456789`" + `.
+- ` + "`required_if=col value`" + `: required when ` + "`col`" + ` has that value.
+- ` + "`required_without=col`" + `: required when ` + "`col`" + ` is blank.
+- ` + "`excluded_with=col`" + `: must be blank when ` + "`col`" + ` is set.
+- ` + "`gtefield=col`" + `: must not be before ` + "`col`" + `.
+- ` + "`each …`" + `: the rule applies to every item of the list.
+
+**Points to**
+
+- ` + "`<file>.csv ref`" + `: the ` + "`ref`" + ` of a row in that file.
+- ` + "`metadata.json <key> id`" + `: an ` + "`id`" + ` from that list in ` + "`metadata.json`" + `.
+- ` + "`member email`" + `: the email of a member listed in ` + "`metadata.json`" + ` ` + "`members`" + `.
+`
+
+func ColumnsMarkdown(entities []Entity, guide bool) string {
+	var b strings.Builder
+	if guide {
+		b.WriteString(columnsGuide)
+	}
+	for _, e := range entities {
+		fmt.Fprintf(&b, "\n## %s\n\n| column | type | required | rules | points to |\n|---|---|---|---|---|\n", e.File)
+		for _, c := range e.Spec() {
+			req, rules := "", ""
+			if c.Required {
+				req = "yes"
+			}
+			if c.Rules != "" {
+				rules = "`" + strings.ReplaceAll(c.Rules, "|", "\\|") + "`"
+			}
+			fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s |\n", c.Column, c.Type, req, rules, c.PointsTo)
+		}
+	}
+	return b.String()
 }

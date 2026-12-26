@@ -58,7 +58,7 @@ type ContactRow struct {
 	PrivateNotes           *string      `csv:"private_notes" validate:"omitempty,max=5000"`
 	SpouseName             *string      `csv:"spouse_name" validate:"omitempty,max=100"`
 	NextOfKin              *string      `csv:"next_of_kin" validate:"omitempty,max=100"`
-	BusinessEIN            *string      `csv:"business_ein" validate:"omitempty,alphanum"`
+	BusinessEIN            *string      `csv:"business_ein" validate:"omitempty,ein"`
 	BusinessType           *string      `csv:"business_type" validate:"omitempty,max=200"`
 	SSN                    *string      `csv:"ssn" validate:"omitempty,ssn"`
 	EmergencyContactName   *string      `csv:"emergency_contact_name" validate:"omitempty,max=100"`
@@ -67,7 +67,7 @@ type ContactRow struct {
 	TimeZone               *string      `csv:"time_zone" validate:"omitempty,max=50"`
 	PassportNumber         *string      `csv:"passport_number" validate:"omitempty,max=9,alphanum"`
 	DriversLicense         *string      `csv:"drivers_license" validate:"omitempty,max=15,alphanum"`
-	TaxID                  *string      `csv:"tax_id" validate:"omitempty,max=20,alphanum"`
+	TaxID                  *string      `csv:"tax_id" validate:"omitempty,ssn|ein"`
 	IndustryID             *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries" name:"industry"`
 	Budget                 *int64       `csv:"budget"`
 	LastContactDate        *models.Date `csv:"last_contact_date"`
@@ -96,7 +96,7 @@ type LeadRow struct {
 	ReferredBy        *string      `csv:"referred_by" validate:"omitempty,max=100"`
 	SourceID          *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
 	PracticeAreaID    *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
-	PotentialValue    *int64       `csv:"potential_value" validate:"omitempty,gte=0"`
+	PotentialValue    *float64     `csv:"potential_value" validate:"omitempty,gte=0"`
 	AssignedTo        []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	Tags              []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	DateAdded         *models.Date `csv:"date_added"`

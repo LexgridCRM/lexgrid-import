@@ -15,23 +15,23 @@ import (
 const MetadataFile = "metadata.json"
 
 type Member struct {
-	Email  string `json:"email"`
-	UserID string `json:"userID"`
-	Name   string `json:"name"`
+	Email  string `json:"email" example:"jordan.harper@ashgrovelaw.example"`
+	UserID string `json:"userID" example:"user_2qN8vX4kT7mR1pL9sB3wZ6yH5dC"`
+	Name   string `json:"name" example:"Jordan Harper"`
 }
 
 type CustomField struct {
-	Entity  string   `json:"entity"`
-	Key     string   `json:"key"`
-	Label   string   `json:"label"`
-	Type    string   `json:"type"`
-	Options []string `json:"options,omitempty"`
+	Entity  string   `json:"entity" example:"matter"`
+	Key     string   `json:"key" example:"collision_type"`
+	Label   string   `json:"label" example:"Collision type"`
+	Type    string   `json:"type" example:"dropdown"`
+	Options []string `json:"options,omitempty" example:"Rear-end,T-bone,Sideswipe,Head-on"`
 }
 
 type Metadata struct {
-	TemplateVersion string        `json:"templateVersion"`
-	TeamID          int64         `json:"teamID"`
-	ExportedAt      time.Time     `json:"exportedAt"`
+	TemplateVersion string        `json:"templateVersion" example:"1"`
+	TeamID          int64         `json:"teamID" example:"7"`
+	ExportedAt      time.Time     `json:"exportedAt" format:"date-time" example:"2026-04-02T09:15:44Z"`
 	Members         []Member      `json:"members"`
 	CustomFields    []CustomField `json:"customFields"`
 	models.MetaStruct

@@ -24,6 +24,8 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 - `iso3166_1_alpha2`: two-letter country code, `US`.
 - `alphanum`: letters and digits only.
 - `ssn`: US social security number, `123-45-6789`.
+- `ein`: US employer identification number, `12-3456789`.
+- `a|b`: either rule, so `ssn|ein` takes `123-45-6789` or `12-3456789`.
 - `required_if=col value`: required when `col` has that value.
 - `required_without=col`: required when `col` is blank.
 - `excluded_with=col`: must be blank when `col` is set.
@@ -85,7 +87,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `private_notes` | text |  | `max=5000` |  |
 | `spouse_name` | text |  | `max=100` |  |
 | `next_of_kin` | text |  | `max=100` |  |
-| `business_ein` | text |  | `alphanum` |  |
+| `business_ein` | text |  | `ein` |  |
 | `business_type` | text |  | `max=200` |  |
 | `ssn` | text |  | `ssn` |  |
 | `emergency_contact_name` | text |  | `max=100` |  |
@@ -94,7 +96,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `time_zone` | text |  | `max=50` |  |
 | `passport_number` | text |  | `max=9, alphanum` |  |
 | `drivers_license` | text |  | `max=15, alphanum` |  |
-| `tax_id` | text |  | `max=20, alphanum` |  |
+| `tax_id` | text |  | `ssn\|ein` |  |
 | `industry_id` | integer |  | `gt=0` | metadata.json industries id |
 | `budget` | integer |  |  |  |
 | `last_contact_date` | date |  |  |  |
@@ -134,7 +136,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `referred_by` | text |  | `max=100` |  |
 | `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
 | `practice_area_id` | integer |  | `gt=0` | metadata.json practiceAreas id |
-| `potential_value` | integer |  | `gte=0` |  |
+| `potential_value` | number |  | `gte=0` |  |
 | `assigned_to` | list of text |  | `each email` | member email |
 | `tags` | list of text |  | `each max=50` |  |
 | `date_added` | date |  |  |  |
