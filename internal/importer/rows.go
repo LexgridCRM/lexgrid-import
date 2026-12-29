@@ -112,7 +112,6 @@ type MatterRow struct {
 	BillingMethod   string       `csv:"billing_method" validate:"required,oneof=mix hourly flat contingency"`
 	ContingencyRate *float64     `csv:"contingency_rate" validate:"omitempty,gte=0,lte=99.99"`
 	FeeAmount       *float64     `csv:"fee_amount" validate:"omitempty,gte=0"`
-	LeadAttorney    *string      `csv:"lead_attorney" validate:"omitempty,email" member:"true"`
 	PracticeAreaID  *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
 	MatterStageID   *int64       `csv:"matter_stage_id" validate:"omitempty,gt=0" lookup:"matterStages" name:"matter_stage"`
 	OfficeID        *int64       `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`

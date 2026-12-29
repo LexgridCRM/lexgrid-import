@@ -22,9 +22,14 @@ func TestCheck(t *testing.T) {
 		"contacts.csv": "ref,first_name,last_name,source_id,cf.dob_place\n" +
 			"c1,Jo,Li,7,Queens\n" +
 			"c1,Al,Bo,99,\n",
-		"matters.csv": "ref,title,billing_method,lead_attorney,matter_stage_id,cf.court\n" +
-			"m1,Li v Bo,contingency,ANN@firm.com,3,Kings\n" +
-			"m2,X v Y,flat,gone@firm.com,,Bronx\n",
+		"matters.csv": "ref,title,billing_method,matter_stage_id,cf.court\n" +
+			"m1,Li v Bo,contingency,3,Kings\n" +
+			"m2,X v Y,flat,,Bronx\n",
+		"matter_staff.csv": "ref,matter_ref,member,fee,is_primary\n" +
+			"s1,m1,ANN@firm.com,40,true\n" +
+			"s2,m2,gone@firm.com,,true\n" +
+			"s3,m1,bo@firm.com,,true\n" +
+			"s4,m1,ann@firm.com,,false\n",
 		"matter_parties.csv": "ref,matter_ref,contact_ref,role\n" +
 			"p1,m1,c1,client\n" +
 			"p2,m9,c1,client\n",
@@ -34,7 +39,7 @@ func TestCheck(t *testing.T) {
 	})
 	meta := writeFiles(t, map[string]string{
 		MetadataFile: `{"templateVersion":"1","teamID":5,
-			"members":[{"email":"ann@firm.com","userID":"u1"}],
+			"members":[{"email":"ann@firm.com","userID":"u1"},{"email":"bo@firm.com","userID":"u2"}],
 			"matterStages":[{"id":3}],"referenceSources":[{"id":7}],
 			"customFields":[{"entity":"matter","key":"court","type":"dropdown","options":["Kings","Queens"]}]}`,
 	})
@@ -53,7 +58,8 @@ func TestCheck(t *testing.T) {
 		{"contacts.csv", 3, "ref"}:              true,
 		{"contacts.csv", 3, "source_id"}:        true,
 		{"contacts.csv", 2, "cf.dob_place"}:     true,
-		{"matters.csv", 3, "lead_attorney"}:     true,
+		{"matter_staff.csv", 3, "member"}:       true,
+		{"matter_staff.csv", 4, "is_primary"}:   true,
 		{"matters.csv", 3, "cf.court"}:          true,
 		{"matter_parties.csv", 3, "matter_ref"}: true,
 		{"notes.csv", 2, "matter_ref"}:          true,

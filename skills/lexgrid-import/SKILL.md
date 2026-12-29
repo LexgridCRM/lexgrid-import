@@ -58,6 +58,7 @@ You need three things. Check for each one and ask the user for anything missing:
 
 - Clients and other people on a matter go in `matter_parties.csv` with a `role`, like `client`, `opposing_party` or `insurer`. Use role `other` with a `custom_role_label` for anything else.
 - Members go in by email. A blank `created_by` is fine for staff who have left. Other member columns must be real members, so drop names you can't map and tell the user.
+- A matter's lead attorney is its `matter_staff.csv` row with `is_primary` true, at most one per matter. A source column like "lead attorney" or "responsible attorney" becomes that row.
 - Organizations go in `companies.csv`. People go in `contacts.csv`, which needs a first and a last name. Ask the user about a person with only one name. Don't make one up.
 
 **Values**

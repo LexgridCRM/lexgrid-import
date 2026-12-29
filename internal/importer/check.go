@@ -123,6 +123,20 @@ func Check(ds Dataset, md *Metadata) []Issue {
 			}
 		}
 	}
+
+	primary := map[string]int{}
+	for _, rec := range ds["matter_staff"] {
+		r, ok := rec.Row.(*MatterStaffRow)
+		if !ok || !rec.Valid || !r.IsPrimary {
+			continue
+		}
+		if first, ok := primary[r.MatterRef]; ok {
+			issues = append(issues, Issue{"matter_staff.csv", rec.Line, "is_primary",
+				fmt.Sprintf("matter %q already has a primary staff member on row %d", r.MatterRef, first)})
+			continue
+		}
+		primary[r.MatterRef] = rec.Line
+	}
 	return issues
 }
 

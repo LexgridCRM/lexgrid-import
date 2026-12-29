@@ -156,7 +156,6 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `billing_method` | text | yes | `oneof=mix hourly flat contingency` |  |
 | `contingency_rate` | number |  | `gte=0, lte=99.99` |  |
 | `fee_amount` | number |  | `gte=0` |  |
-| `lead_attorney` | text |  | `email` | member email |
 | `practice_area_id` | integer |  | `gt=0` | metadata.json practiceAreas id |
 | `matter_stage_id` | integer |  | `gt=0` | metadata.json matterStages id |
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
