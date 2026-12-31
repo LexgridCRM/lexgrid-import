@@ -205,7 +205,7 @@ Download it again whenever the setup changes, for example after adding a member,
 
 Upload from the Import page in LexGrid, or with the API. Always run a dry run first.
 
-The API is at `https://api.lexgrid.io/v1`. Authenticate with a LexGrid API key:
+The API is at `https://api.lexgrid.io/v1`, and its full reference, including errors, scopes and rate limits, is at [docs.lexgrid.io](https://docs.lexgrid.io). Authenticate with a LexGrid API key:
 
 ```sh
 export LEXGRID_API_KEY=...
@@ -251,6 +251,8 @@ Run it again with `dryRun=false` to import. The response then includes a `batchI
 - **Claude Code:** `cp -r skills/lexgrid-import ~/.claude/skills/`, then ask it to convert your export for LexGrid.
 - **Claude apps:** upload `lexgrid-import-skill.zip` from the [latest release](https://github.com/LexgridCRM/lexgrid-import/releases/latest) as a custom skill.
 - **Other assistants:** give it `SKILL.md` and `COLUMNS.md` as instructions.
+
+The API docs are built for assistants too: [llms.txt](https://docs.lexgrid.io/llms.txt) indexes every page, adding `.md` to any page URL returns it as markdown, and `https://docs.lexgrid.io/mcp` is a docs search MCP server.
 
 Client data is confidential. Use an assistant your firm has approved for client data.
 

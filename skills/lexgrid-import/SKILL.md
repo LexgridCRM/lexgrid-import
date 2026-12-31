@@ -86,6 +86,20 @@ You need three things. Check for each one and ask the user for anything missing:
 - **`unknown custom field for matter`:** the `cf.` key isn't in `customFields` for that entity.
 - **`not a template file` or `rename to contacts.csv`:** keep only correctly named template files in the output folder.
 
+## LexGrid API docs
+
+https://docs.lexgrid.io is the full API reference. Read it when you call an endpoint this file doesn't cover, get an error you don't recognize, or see a response that doesn't match this file. When they differ, trust the docs.
+
+- **Index:** https://docs.lexgrid.io/llms.txt lists every page with a one-line summary. Start there instead of crawling the site.
+- **Any page as markdown:** add `.md` to its URL, like https://docs.lexgrid.io/importing-data.md.
+- **Search:** `GET https://docs.lexgrid.io/.well-known/search?q=<query>` returns the matching sections as markdown.
+- **Import endpoints:** [upload](https://docs.lexgrid.io/api-reference/import/upload-an-import.md), [status](https://docs.lexgrid.io/api-reference/import/get-import-status.md), [issues](https://docs.lexgrid.io/api-reference/import/download-import-issues.md), [undo](https://docs.lexgrid.io/api-reference/import/undo-an-import.md), [list](https://docs.lexgrid.io/api-reference/import/list-imports.md), [metadata](https://docs.lexgrid.io/api-reference/import/download-import-metadata.md) and [columns](https://docs.lexgrid.io/api-reference/import/get-import-template-columns.md).
+- **Before your first API call:** [authentication](https://docs.lexgrid.io/authentication.md), [scopes](https://docs.lexgrid.io/scopes.md), [errors](https://docs.lexgrid.io/errors.md) and [rate limits](https://docs.lexgrid.io/rate-limits.md). The key needs the `import` scope, or no scopes at all, and its owner needs the `import` role permission. `/v1/import` takes up to 100 MB per request.
+- **OpenAPI spec:** https://docs.lexgrid.io/openapi.json. It's about 1 MB, so query it with `jq` rather than reading it whole.
+- **MCP:** https://docs.lexgrid.io/mcp is a docs search server, for clients that can add one.
+
+These requests leave the machine. Search with endpoint names, fields and error codes, never with client names or rows from the export.
+
 ## Uploading, only if the user asks you to
 
 With an API key, always dry-run first:
