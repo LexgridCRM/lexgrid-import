@@ -29,7 +29,7 @@ notes.csv            18400 rows, 18399 valid
 
 There is no importer per app. LexGrid has one set of CSV templates, and the old data is converted into them.
 
-1. **Set things up in LexGrid first.** Members, practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them.
+1. **Set things up in LexGrid first.** Members, practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them. Anything missing except members and practice areas can be added in LexGrid's settings or through the API (`POST /v1/meta-fields/{type}`, `POST /v1/meta-fields/office`, `POST /v1/custom-fields`). LexGrid title-cases names and keeps them unique regardless of case, so if your data says `litigation` and LexGrid has `Litigation`, use LexGrid's. Creating it again returns `409` with the existing id.
 2. **Download `metadata.json`** from LexGrid. It lists the ids of everything from step 1, and the members' emails.
 3. **Fill the templates.** You, your IT team or an AI assistant convert the old export into the CSV templates, using the ids and emails from `metadata.json`.
 4. **Check the files** with `lexgrid-import validate`, and fix what it reports.

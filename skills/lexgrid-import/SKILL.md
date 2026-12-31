@@ -31,7 +31,7 @@ You need three things. Check for each one and ask the user for anything missing:
    - old custom fields → `cf.<key>` columns, from `customFields`;
    - the firm's time zone, for old timestamps that have no offset.
 
-   Show the mappings as a table and wait for the user's OK. If something has no match in LexGrid, the user has to create it there and download `metadata.json` again. The import never creates members or lookups, so don't guess one.
+   Show the mappings as a table and wait for the user's OK. For anything with no match in `metadata.json`, follow [Missing lookups](#missing-lookups).
 4. **Write a conversion script** (Python or whatever is available) that reads the export and writes the templates. Don't hand-edit thousands of rows. Keep the script so it can be rerun after fixes, and make its output deterministic.
 5. **Validate and fix in a loop.**
    1. Run `lexgrid-import validate -data ./lexgrid-out`.
@@ -45,6 +45,32 @@ You need three things. Check for each one and ask the user for anything missing:
    - the assumptions you made.
 
    Then tell the user to upload with a dry run first.
+
+## Missing lookups
+
+The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup.
+
+1. **Match names loosely first.** Compare without case, extra spaces or punctuation. If `metadata.json` has the stage `Litigation` and the export says `litigation` or `LITIGATION `, use LexGrid's `Litigation` id. LexGrid keeps names unique regardless of case, so creating it again fails anyway.
+2. **List what's really missing** and what you'd create for each, and wait for the user's OK. Creating lookups changes the firm's setup.
+3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid title-cases the name (`pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A `409` means the name already exists: its `id` and `name` are in `details`, so use that id instead of creating another.
+
+   | Missing | Request | Body |
+   |---|---|---|
+   | Matter stage | `POST /v1/meta-fields/matter-stage` | `{"stage": "Litigation"}`, at most 30 characters |
+   | Event type | `POST /v1/meta-fields/event-type` | `{"name": "Deposition", "color": "#DC2626"}` |
+   | Industry | `POST /v1/meta-fields/industry` | `{"name": "Construction"}` |
+   | Referral source | `POST /v1/meta-fields/refer-source` | `{"name": "Doctor referral"}` |
+   | Contact group | `POST /v1/meta-fields/contact-group` | `{"name": "Medical providers", "description": "Doctors and clinics", "color": "#4F46E5"}`. The name is at most 30 characters, and the description is required. |
+   | Office | `POST /v1/meta-fields/office` | `name`, `phone` (E.164), `address`, `city`, `state`, `zipcode` and `country` are required. Ask the user for the real details and never make them up. |
+   | Custom field | `POST /v1/custom-fields` | `{"entityType": "matter", "label": "Collision type", "fieldType": "dropdown", "value": ["Rear-end", "T-bone"]}`. `value` holds the options for `dropdown` and `checkbox`. LexGrid makes the key from the label. |
+
+   Full request and response details are in the docs: [meta fields](https://docs.lexgrid.io/api-reference/meta-fields/create-a-meta-field.md), [offices](https://docs.lexgrid.io/api-reference/meta-fields/create-an-office.md) and [custom fields](https://docs.lexgrid.io/api-reference/custom-fields/create-a-custom-field.md).
+4. **Download `metadata.json` again** (`GET /v1/import/metadata`), take the new ids and `cf.` keys from it, and rerun `validate`. Don't guess an id or key from the create response.
+
+Two things can't be created through the API:
+
+- **Members:** the firm's owner or an admin invites them in LexGrid. Until they join, leave the member columns blank where that's allowed, and tell the user which rows are affected.
+- **Practice areas:** LexGrid has one fixed list for every firm. Map each old case type to the closest one and confirm with the user. If the firm wants to keep the old name, put it in a matter custom field such as `Original case type`.
 
 ## Conversion rules
 
@@ -94,7 +120,9 @@ https://docs.lexgrid.io is the full API reference. Read it when you call an endp
 - **Any page as markdown:** add `.md` to its URL, like https://docs.lexgrid.io/importing-data.md.
 - **Search:** `GET https://docs.lexgrid.io/.well-known/search?q=<query>` returns the matching sections as markdown.
 - **Import endpoints:** [upload](https://docs.lexgrid.io/api-reference/import/upload-an-import.md), [status](https://docs.lexgrid.io/api-reference/import/get-import-status.md), [issues](https://docs.lexgrid.io/api-reference/import/download-import-issues.md), [undo](https://docs.lexgrid.io/api-reference/import/undo-an-import.md), [list](https://docs.lexgrid.io/api-reference/import/list-imports.md), [metadata](https://docs.lexgrid.io/api-reference/import/download-import-metadata.md) and [columns](https://docs.lexgrid.io/api-reference/import/get-import-template-columns.md).
-- **Before your first API call:** [authentication](https://docs.lexgrid.io/authentication.md), [scopes](https://docs.lexgrid.io/scopes.md), [errors](https://docs.lexgrid.io/errors.md) and [rate limits](https://docs.lexgrid.io/rate-limits.md). The key needs the `import` scope, or no scopes at all, and its owner needs the `import` role permission. `/v1/import` takes up to 100 MB per request.
+- **Before your first API call:** [authentication](https://docs.lexgrid.io/authentication.md), [scopes](https://docs.lexgrid.io/scopes.md), [errors](https://docs.lexgrid.io/errors.md) and [rate limits](https://docs.lexgrid.io/rate-limits.md). `/v1/import` takes up to 100 MB per request.
+- **Check the key first:** `GET /v1/me/scopes` lists what the key can do. An import needs `import`, plus `meta-fields` and `custom-fields` write to create missing lookups, or a key with no scopes (`fullAccess: true`). Its owner also needs the `import` role permission. If a scope is missing, tell the user before you start, not halfway through.
+- **Members:** `GET /v1/members` (`members` scope) lists the firm's members and their emails, the same ones `metadata.json` has.
 - **OpenAPI spec:** https://docs.lexgrid.io/openapi.json. It's about 1 MB, so query it with `jq` rather than reading it whole.
 - **MCP:** https://docs.lexgrid.io/mcp is a docs search server, for clients that can add one.
 
