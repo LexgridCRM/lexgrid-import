@@ -16,8 +16,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 
 **Rules** (validation issues use the same words)
 
-- `max=N`: at most N characters.
+- `max=N`: at most N characters. On a list, before `each`, at most N items.
 - `e164`: phone in E.164, `+12025550123`.
+- `phone_label`: a phone in E.164, then optionally a space and a label of at most 50 characters, `+17185550100 Mother`.
 - `email`, `url`: a valid email address or URL.
 - `oneof=a b c`: exactly one of the listed values.
 - `gt=0`, `gte=0`, `lte=99.99`: number bounds.
@@ -60,6 +61,10 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `county` | text |  | `max=50` |  |
 | `country` | text |  | `iso3166_1_alpha2` |  |
 | `address_type` | text |  | `oneof=home work mailing billing` |  |
+| `linkedin_url` | text |  | `url, max=255` |  |
+| `facebook_url` | text |  | `url, max=255` |  |
+| `instagram_url` | text |  | `url, max=255` |  |
+| `x_url` | text |  | `url, max=255` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -76,8 +81,11 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `phone` | text |  | `e164` |  |
 | `home_phone` | text |  | `e164` |  |
 | `work_phone` | text |  | `e164` |  |
+| `fax` | text |  | `e164` |  |
+| `other_phones` | list of text |  | `max=10, each phone_label` |  |
 | `email` | text |  | `email` |  |
 | `work_email` | text |  | `email` |  |
+| `website` | text |  | `url, max=255` |  |
 | `sex` | text |  | `oneof=male female other` |  |
 | `date_of_birth` | date |  |  |  |
 | `job_title` | text |  | `max=100` |  |
@@ -113,6 +121,10 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `county` | text |  | `max=50` |  |
 | `country` | text |  | `iso3166_1_alpha2` |  |
 | `address_type` | text |  | `oneof=home work mailing billing` |  |
+| `linkedin_url` | text |  | `url, max=255` |  |
+| `facebook_url` | text |  | `url, max=255` |  |
+| `instagram_url` | text |  | `url, max=255` |  |
+| `x_url` | text |  | `url, max=255` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -131,7 +143,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `status` | text | yes | `oneof=new contacted qualified converted closed` |  |
 | `phone` | text |  | `e164` |  |
 | `email` | text |  | `email` |  |
-| `lead_details` | text | yes | `max=5000` |  |
+| `lead_details` | text |  | `max=5000` |  |
 | `matter_description` | text |  | `max=5000` |  |
 | `referred_by` | text |  | `max=100` |  |
 | `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
@@ -153,7 +165,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `title` | text | yes | `max=300` |  |
 | `matter_number` | text |  | `max=50` |  |
 | `description` | text |  | `max=10000` |  |
-| `billing_method` | text | yes | `oneof=mix hourly flat contingency` |  |
+| `billing_method` | text | yes | `oneof=mix hourly flat contingency unknown` |  |
 | `contingency_rate` | number |  | `gte=0, lte=99.99` |  |
 | `fee_amount` | number |  | `gte=0` |  |
 | `practice_area_id` | integer |  | `gt=0` | metadata.json practiceAreas id |
@@ -210,7 +222,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `description` | text |  | `max=2000` |  |
 | `priority` | text | yes | `oneof=none low medium high urgent` |  |
 | `status` | text | yes | `oneof=incompleted completed` |  |
-| `due_date` | date | yes |  |  |
+| `due_date` | date |  |  |  |
 | `assigned_to` | list of text |  | `each email` | member email |
 | `completed_by` | text |  | `email` | member email |
 | `completed_at` | timestamp |  |  |  |

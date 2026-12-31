@@ -250,7 +250,9 @@ Run it again with `dryRun=false` to import. The response then includes a `batchI
 
 - **Claude Code:** `cp -r skills/lexgrid-import ~/.claude/skills/`, then ask it to convert your export for LexGrid.
 - **Claude apps:** upload `lexgrid-import-skill.zip` from the [latest release](https://github.com/LexgridCRM/lexgrid-import/releases/latest) as a custom skill.
-- **Other assistants:** give it `SKILL.md` and `COLUMNS.md` as instructions.
+- **Other assistants:** give it `SKILL.md` and `COLUMNS.md` as instructions, plus the recipe from `sources/` for your old system if there is one.
+
+[sources/](skills/lexgrid-import/sources/README.md) holds recipes for specific systems: which files matter, how rows link, and the formats and values to map. MyCase has one so far. When the assistant converts an export from a system with no recipe, it writes one. Share it with us through the [Source recipe](https://github.com/LexgridCRM/lexgrid-import/issues/new?template=source-recipe.md) issue template, after checking that it holds no client data.
 
 The API docs are built for assistants too: [llms.txt](https://docs.lexgrid.io/llms.txt) indexes every page, adding `.md` to any page URL returns it as markdown, and `https://docs.lexgrid.io/mcp` is a docs search MCP server.
 

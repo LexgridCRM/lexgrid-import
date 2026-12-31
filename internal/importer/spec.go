@@ -109,8 +109,9 @@ const columnsGuide = `Each file's first row is the header. Column order doesn't 
 
 **Rules** (validation issues use the same words)
 
-- ` + "`max=N`" + `: at most N characters.
+- ` + "`max=N`" + `: at most N characters. On a list, before ` + "`each`" + `, at most N items.
 - ` + "`e164`" + `: phone in E.164, ` + "`+12025550123`" + `.
+- ` + "`phone_label`" + `: a phone in E.164, then optionally a space and a label of at most 50 characters, ` + "`+17185550100 Mother`" + `.
 - ` + "`email`" + `, ` + "`url`" + `: a valid email address or URL.
 - ` + "`oneof=a b c`" + `: exactly one of the listed values.
 - ` + "`gt=0`" + `, ` + "`gte=0`" + `, ` + "`lte=99.99`" + `: number bounds.

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/LexgridCRM/lexgrid-import/internal/models"
 
@@ -47,6 +48,12 @@ var validate = func() *validator.Validate {
 	v.RegisterTagNameFunc(func(f reflect.StructField) string {
 		return f.Tag.Get("csv")
 	})
+	if err := v.RegisterValidation("phone_label", func(fl validator.FieldLevel) bool {
+		number, label, _ := strings.Cut(strings.TrimSpace(fl.Field().String()), " ")
+		return v.Var(number, "e164") == nil && utf8.RuneCountInString(strings.TrimSpace(label)) <= 50
+	}); err != nil {
+		panic(err)
+	}
 	return v
 }()
 
@@ -200,7 +207,7 @@ func (e Entity) Read(r io.Reader) ([]Record, []Issue) {
 					issues = append(issues, Issue{e.File, line, "", err.Error()})
 				}
 				for _, fe := range verrs {
-					issues = append(issues, Issue{e.File, line, fe.Field(), reason(fe)})
+					issues = append(issues, Issue{e.File, line, fe.Field(), reason(e.row, fe)})
 				}
 			}
 		}
@@ -214,11 +221,15 @@ func isRequired(t reflect.Type, c column) bool {
 	return strings.HasPrefix(tag, "required,") || tag == "required"
 }
 
-func reason(fe validator.FieldError) string {
+func reason(row reflect.Type, fe validator.FieldError) string {
 	if fe.Param() == "" {
 		return fe.Tag()
 	}
-	return fe.Tag() + "=" + fe.Param()
+	words := strings.Fields(fe.Param())
+	if f, ok := row.FieldByName(words[0]); ok && f.Tag.Get("csv") != "" {
+		words[0] = f.Tag.Get("csv")
+	}
+	return fe.Tag() + "=" + strings.Join(words, " ")
 }
 
 func setField(f reflect.Value, raw string) error {

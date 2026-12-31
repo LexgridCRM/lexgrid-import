@@ -14,14 +14,16 @@ LexGrid has one set of templates for every source system, so there's no per-app 
 You need three things. Check for each one and ask the user for anything missing:
 
 1. **The old export.** Usually a folder of CSV, XLSX or JSON files.
-2. **`metadata.json`** from LexGrid (Import page, or `GET https://api.lexgrid.io/v1/import/metadata` with an API key). It holds the ids of the firm's practice areas, stages, offices and other lookups, the members' emails, and the custom fields. Without it you can't fill in ids or check anything. Don't invent ids.
+2. **`metadata.json`** from LexGrid (Import page, or `GET $LEXGRID_API_URL/v1/import/metadata` with an API key). It holds the ids of the firm's practice areas, stages, offices and other lookups, the members' emails, and the custom fields. Without it you can't fill in ids or check anything. Don't invent ids.
 3. **The CLI.** Run `lexgrid-import version`. If it's missing, install it with `go install github.com/LexgridCRM/lexgrid-import@latest`, or download a binary from https://github.com/LexgridCRM/lexgrid-import/releases/latest.
+
+**API address:** `LEXGRID_API_URL` is `https://api.lexgrid.io` unless the user gives you another one, such as a test server. Every request in this file uses it. Send a `User-Agent` that names your script, like `firm-import/1.0`: some libraries' defaults, such as Python's `urllib`, get blocked.
 
 `COLUMNS.md`, next to this file, lists every column with its type, rules and target. `lexgrid-import columns -format json` prints the same list from the installed CLI. When they differ, trust the CLI.
 
 ## Workflow
 
-1. **Survey the export.** List the files, their sizes and row counts, their headers, and a few sample rows. Don't read big files whole, because email exports can be gigabytes. Work out which old files map to which templates.
+1. **Survey the export.** First check [sources/](sources/README.md) for a recipe for the old system, and read it if there is one. If there isn't, write one as you go. List the files, their sizes and row counts, their headers, and a few sample rows. Don't read big files whole, because email exports can be gigabytes. Work out which old files map to which templates.
 2. **Make an output folder** apart from the export: `lexgrid-import template ./lexgrid-out`. Put `metadata.json` in it, or pass `-meta` later.
 3. **Decide the mappings, and confirm them with the user.** These need the firm's judgment:
    - old staff names or users → member emails in `metadata.json` `members`;
@@ -31,7 +33,7 @@ You need three things. Check for each one and ask the user for anything missing:
    - old custom fields → `cf.<key>` columns, from `customFields`;
    - the firm's time zone, for old timestamps that have no offset.
 
-   Show the mappings as a table and wait for the user's OK. For anything with no match in `metadata.json`, follow [Missing lookups](#missing-lookups).
+   Show the mappings as a table and wait for the user's OK. For anything with no match in `metadata.json`, follow [Missing lookups](#missing-lookups). Get the mappings right now: once a row is imported, uploading it again won't change it.
 4. **Write a conversion script** (Python or whatever is available) that reads the export and writes the templates. Don't hand-edit thousands of rows. Keep the script so it can be rerun after fixes, and make its output deterministic.
 5. **Validate and fix in a loop.**
    1. Run `lexgrid-import validate -data ./lexgrid-out`.
@@ -48,11 +50,13 @@ You need three things. Check for each one and ask the user for anything missing:
 
 ## Missing lookups
 
-The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup.
+The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup. Practice areas are the one exception, see below.
 
-1. **Match names loosely first.** Compare without case, extra spaces or punctuation. If `metadata.json` has the stage `Litigation` and the export says `litigation` or `LITIGATION `, use LexGrid's `Litigation` id. LexGrid keeps names unique regardless of case, so creating it again fails anyway.
+1. **Match names loosely first.** Compare without case, extra spaces, punctuation or emoji. If `metadata.json` has the stage `Litigation` and the export says `litigation` or `LITIGATION `, use LexGrid's `Litigation` id. LexGrid keeps names unique regardless of case, so creating it again fails anyway.
+
+   Then check for collisions: two different values in the old system that become the same name, like `Dropped` and `🗑️ Dropped`. They were separate on purpose, so don't merge them quietly. Show them to the user and ask whether to merge them or rename one.
 2. **List what's really missing** and what you'd create for each, and wait for the user's OK. Creating lookups changes the firm's setup.
-3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid title-cases the name (`pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A `409` means the name already exists: its `id` and `name` are in `details`, so use that id instead of creating another.
+3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid drops emoji and title-cases the name (`🔥 pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A name that's only emoji is rejected. A `409` means the name already exists: its `id` and `name` are in `details`, so use that id instead of creating another.
 
    | Missing | Request | Body |
    |---|---|---|
@@ -91,11 +95,25 @@ Two things can't be created through the API:
 
 - Dates: `date` columns take `2024-03-01`. `timestamp` columns take RFC 3339 with an offset, like `2024-03-01T09:00:00-05:00`. Use a real time zone library, so daylight saving time gives the right offset.
 - Custom fields of type `date` need a full timestamp too.
-- Phones must be E.164. Turn US 10-digit numbers into `+1XXXXXXXXXX`. If a number can't be normalized, leave it blank and count it.
-- Never put in placeholder phones, emails, names or dates. Blank is always better than fake.
+- Phones must be E.164. Turn US 10-digit numbers into `+1XXXXXXXXXX`. A contact's extra numbers go in `other_phones`, up to 10, each as the number, a space and a label: `(718) 555-0100 - mother` becomes `+17185550100 Mother`. If there's no usable number, leave the phone blank, keep the original text in `private_notes` (in a note, for a lead), and count it.
+- Never put in placeholder phones, emails, names or dates. Blank is always better than fake. The one estimated value allowed is the close date in [No column for it](#no-column-for-it).
+- `billing_method` is required. When the old system has no billing method for a case, use `unknown`. Don't guess `hourly` or `contingency`.
+- A blank `date_opened` (matters) or `date_added` (leads) takes the date of the row's `created_at`. With no `created_at` either, it stays blank. Fill `created_at` from the old system whenever it has one.
 - Lists are separated by `|`. Booleans are `true` or `false`. Countries are two-letter codes like `US`.
 - Text over a column's `max`: split a long note into several notes, with refs like `n12-1` and `n12-2` and "(1/2)" in the name. For other columns, tell the user instead of quietly cutting text off.
 - Call logs, texts, status updates and other history with no template of their own go in `notes.csv`. Give each a clear `name`, like `Call log` or `Text message`, and its original `created_at`.
+
+### No column for it
+
+Put these in the same place every time:
+
+- **A matter that's closed with no close date:** `date_closed` is how LexGrid knows a matter is closed. Use the matter's last activity date in the export (its latest note, task, event or stage change), and add the tag `closed-date-estimated`. Ask the user first.
+- **All-day events:** `start_time` at `00:00:00` on the first day and `end_time` at `23:59:59` on the last, in the firm's time zone.
+- **Archived or inactive records:** ask the user whether to import them. Archived contacts and companies that do come over get the tag `archived`.
+- **SOL dates and insurance details** (carrier, claim number, adjuster): matter custom fields. LexGrid's SOL and insurance features can't be filled by the import, so tell the user to set them up in LexGrid afterwards.
+- **Subtasks or checklists:** in the task's `description`, one per line.
+- **A lead's office:** leads have no office column, so tell the user.
+- **Anything else:** ask the user, and list it in your report.
 
 **Not imported:** documents, emails, billing (invoices, expenses, time entries, trust) and messages. Tell the user these have to be moved another way.
 
@@ -133,7 +151,7 @@ These requests leave the machine. Search with endpoint names, fields and error c
 With an API key, always dry-run first:
 
 ```sh
-curl -H "Authorization: Bearer $LEXGRID_API_KEY" https://api.lexgrid.io/v1/import \
+curl -H "Authorization: Bearer $LEXGRID_API_KEY" "$LEXGRID_API_URL/v1/import" \
   -F dryRun=true -F file=@lexgrid-out/contacts.csv -F file=@lexgrid-out/matters.csv
 ```
 
@@ -142,7 +160,14 @@ curl -H "Authorization: Bearer $LEXGRID_API_KEY" https://api.lexgrid.io/v1/impor
 3. Poll `GET /v1/import/{batchID}` until `status` is `completed` or `failed`.
 4. Fetch `GET /v1/import/{batchID}/issues` for the rows that were skipped.
 
-Never call `DELETE /v1/import/{batchID}`, which undoes the whole import, unless the user asks for exactly that.
+Uploading the same files again imports only rows with new refs. Rows already imported are skipped, even when they changed, so a re-upload can't fix them. Fixing them means undoing the import and uploading again.
+
+Never call `DELETE /v1/import/{batchID}`, which undoes the whole import, unless the user asks for exactly that. Undo moves the imported records to the trash, which the API can't empty. It doesn't remove what you created outside the import: stages, offices, custom fields and other lookups stay. The firm's first office becomes the primary office, and it can't be deleted until another office is made primary in LexGrid. Tell the user this before you create anything.
+
+**Checking the result:** compare the counts from `GET /v1/import/{batchID}` with your files first. If you spot-check records through the API:
+
+- `GET /v1/events` needs `from` and `to`, at most 62 days apart.
+- `GET /v1/notes` with no parent filter lists only the firm's notes that aren't attached to anything. Pass `matter_id`, `contact_id`, `company_id` or `lead_id` to see a record's notes.
 
 ## Client data
 

@@ -23,6 +23,13 @@ type AddressCols struct {
 	AddressType *string `csv:"address_type" validate:"omitempty,oneof=home work mailing billing"`
 }
 
+type SocialCols struct {
+	LinkedInURL  *string `csv:"linkedin_url" validate:"omitempty,url,max=255"`
+	FacebookURL  *string `csv:"facebook_url" validate:"omitempty,url,max=255"`
+	InstagramURL *string `csv:"instagram_url" validate:"omitempty,url,max=255"`
+	XURL         *string `csv:"x_url" validate:"omitempty,url,max=255"`
+}
+
 type CompanyRow struct {
 	Ref              string   `csv:"ref" validate:"required,max=255"`
 	ParentCompanyRef *string  `csv:"parent_company_ref" validate:"omitempty,max=255" ref:"companies"`
@@ -35,6 +42,7 @@ type CompanyRow struct {
 	PrivateNotes     *string  `csv:"private_notes" validate:"omitempty,max=2000"`
 	Tags             []string `csv:"tags" validate:"omitempty,dive,max=50"`
 	AddressCols
+	SocialCols
 	Audit
 	Custom map[string]string `csv:"cf.*"`
 }
@@ -47,8 +55,11 @@ type ContactRow struct {
 	Phone                  *string      `csv:"phone" validate:"omitempty,e164"`
 	HomePhone              *string      `csv:"home_phone" validate:"omitempty,e164"`
 	WorkPhone              *string      `csv:"work_phone" validate:"omitempty,e164"`
+	Fax                    *string      `csv:"fax" validate:"omitempty,e164"`
+	OtherPhones            []string     `csv:"other_phones" validate:"omitempty,max=10,dive,phone_label"`
 	Email                  *string      `csv:"email" validate:"omitempty,email"`
 	WorkEmail              *string      `csv:"work_email" validate:"omitempty,email"`
+	Website                *string      `csv:"website" validate:"omitempty,url,max=255"`
 	Sex                    *string      `csv:"sex" validate:"omitempty,oneof=male female other"`
 	DateOfBirth            *models.Date `csv:"date_of_birth"`
 	JobTitle               *string      `csv:"job_title" validate:"omitempty,max=100"`
@@ -77,6 +88,7 @@ type ContactRow struct {
 	Tags                   []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Aliases                []string     `csv:"aliases" validate:"omitempty,dive,max=100"`
 	AddressCols
+	SocialCols
 	Audit
 	Custom map[string]string `csv:"cf.*"`
 }
@@ -91,7 +103,7 @@ type LeadRow struct {
 	Status            string       `csv:"status" validate:"required,oneof=new contacted qualified converted closed"`
 	Phone             *string      `csv:"phone" validate:"omitempty,e164"`
 	Email             *string      `csv:"email" validate:"omitempty,email"`
-	LeadDetails       string       `csv:"lead_details" validate:"required,max=5000"`
+	LeadDetails       string       `csv:"lead_details" validate:"omitempty,max=5000"`
 	MatterDescription *string      `csv:"matter_description" validate:"omitempty,max=5000"`
 	ReferredBy        *string      `csv:"referred_by" validate:"omitempty,max=100"`
 	SourceID          *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
@@ -109,7 +121,7 @@ type MatterRow struct {
 	Title           string       `csv:"title" validate:"required,max=300"`
 	MatterNumber    *string      `csv:"matter_number" validate:"omitempty,max=50"`
 	Description     *string      `csv:"description" validate:"omitempty,max=10000"`
-	BillingMethod   string       `csv:"billing_method" validate:"required,oneof=mix hourly flat contingency"`
+	BillingMethod   string       `csv:"billing_method" validate:"required,oneof=mix hourly flat contingency unknown"`
 	ContingencyRate *float64     `csv:"contingency_rate" validate:"omitempty,gte=0,lte=99.99"`
 	FeeAmount       *float64     `csv:"fee_amount" validate:"omitempty,gte=0"`
 	PracticeAreaID  *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
@@ -156,7 +168,7 @@ type TaskRow struct {
 	Description *string      `csv:"description" validate:"omitempty,max=2000"`
 	Priority    string       `csv:"priority" validate:"required,oneof=none low medium high urgent"`
 	Status      string       `csv:"status" validate:"required,oneof=incompleted completed"`
-	DueDate     *models.Date `csv:"due_date" validate:"required"`
+	DueDate     *models.Date `csv:"due_date"`
 	AssignedTo  []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	CompletedBy *string      `csv:"completed_by" validate:"omitempty,email" member:"true"`
 	CompletedAt *time.Time   `csv:"completed_at"`

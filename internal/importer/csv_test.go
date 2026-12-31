@@ -100,3 +100,47 @@ func TestReadContactLanguages(t *testing.T) {
 		t.Fatalf("empty language: got %q", got)
 	}
 }
+
+func TestOptionalBlanksStayBlank(t *testing.T) {
+	leads, _ := EntityByName("leads")
+	rows, issues := leads.Read(strings.NewReader("ref,lead_type,first_name,last_name,status,lead_details\n" +
+		"l1,contact,Jo,Li,new,\n" +
+		"l2,contact,,Li,new,\n"))
+	if len(rows) != 2 || !rows[0].Valid || rows[1].Valid {
+		t.Fatalf("want l1 valid without lead_details and l2 invalid, got %+v", rows)
+	}
+	if len(issues) != 1 || issues[0].Column != "first_name" || issues[0].Reason != "required_if=lead_type contact" {
+		t.Fatalf("want first_name required_if=lead_type contact, got %+v", issues)
+	}
+
+	tasks, _ := EntityByName("tasks")
+	rows, issues = tasks.Read(strings.NewReader("ref,title,priority,status,due_date\nt1,Call client,low,incompleted,\n"))
+	if len(issues) != 0 || !rows[0].Valid || rows[0].Row.(*TaskRow).DueDate != nil {
+		t.Fatalf("want a task without due_date to stay valid and blank, got %+v %+v", rows, issues)
+	}
+}
+
+func TestContactReachColumns(t *testing.T) {
+	contacts, _ := EntityByName("contacts")
+	rows, issues := contacts.Read(strings.NewReader("ref,first_name,last_name,fax,other_phones,website,linkedin_url\n" +
+		"c1,Jo,Li,+12025551299,+17185550100 Mother | +17185550101,https://jo.example.com,https://www.linkedin.com/in/jo\n" +
+		"c2,Jo,Li,,(718) 555-0100 mother,,\n" +
+		"c3,Jo,Li,,,jo dot com,linkedin.com/in/jo\n"))
+	if len(rows) != 3 || !rows[0].Valid || rows[1].Valid || rows[2].Valid {
+		t.Fatalf("want c1 valid and c2, c3 invalid, got %+v %+v", rows, issues)
+	}
+	want := map[string]string{"other_phones[0]": "phone_label", "website": "url", "linkedin_url": "url"}
+	for _, is := range issues {
+		if want[is.Column] != is.Reason {
+			t.Fatalf("unexpected issue: %+v", is)
+		}
+		delete(want, is.Column)
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing issues %v, got %+v", want, issues)
+	}
+	c := rows[0].Row.(*ContactRow)
+	if strings.Join(c.OtherPhones, "|") != "+17185550100 Mother|+17185550101" || *c.LinkedInURL != "https://www.linkedin.com/in/jo" {
+		t.Fatalf("bad row: %+v %+v", c.OtherPhones, c.SocialCols)
+	}
+}

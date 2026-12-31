@@ -24,7 +24,8 @@ func TestCheck(t *testing.T) {
 			"c1,Al,Bo,99,\n",
 		"matters.csv": "ref,title,billing_method,matter_stage_id,cf.court\n" +
 			"m1,Li v Bo,contingency,3,Kings\n" +
-			"m2,X v Y,flat,,Bronx\n",
+			"m2,X v Y,flat,,Bronx\n" +
+			"m3,No Fee v Doe,unknown,,\n",
 		"matter_staff.csv": "ref,matter_ref,member,fee,is_primary\n" +
 			"s1,m1,ANN@firm.com,40,true\n" +
 			"s2,m2,gone@firm.com,,true\n" +
