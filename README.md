@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+  <img alt="LexGrid" src=".github/logo-light.svg" width="220">
+</picture>
+
 # lexgrid-import
 
 Check your data for a [LexGrid](https://lexgrid.io) import before you upload it.
