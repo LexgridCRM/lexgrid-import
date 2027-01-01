@@ -54,6 +54,18 @@ var validate = func() *validator.Validate {
 	}); err != nil {
 		panic(err)
 	}
+	if err := v.RegisterValidation("subtask", func(fl validator.FieldLevel) bool {
+		text, _ := splitSubtask(fl.Field().String())
+		return text != "" && utf8.RuneCountInString(text) <= 300
+	}); err != nil {
+		panic(err)
+	}
+	if err := v.RegisterValidation("reminder", func(fl validator.FieldLevel) bool {
+		_, _, ok := splitReminder(fl.Field().String())
+		return ok
+	}); err != nil {
+		panic(err)
+	}
 	return v
 }()
 

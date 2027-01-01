@@ -1,10 +1,28 @@
 package importer
 
 import (
+	"strings"
 	"time"
 
 	"github.com/LexgridCRM/lexgrid-import/internal/models"
 )
+
+func splitSubtask(s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	if rest, ok := strings.CutPrefix(s, "[ ]"); ok {
+		return strings.TrimSpace(rest), false
+	}
+	if len(s) >= 3 && strings.EqualFold(s[:3], "[x]") {
+		return strings.TrimSpace(s[3:]), true
+	}
+	return s, false
+}
+
+func splitReminder(s string) (string, time.Time, bool) {
+	kind, at, _ := strings.Cut(strings.TrimSpace(s), " ")
+	t, err := time.Parse(time.RFC3339, strings.TrimSpace(at))
+	return kind, t, err == nil && (kind == "email" || kind == "popup")
+}
 
 type Audit struct {
 	CreatedBy *string    `csv:"created_by" validate:"omitempty,email" member:"true"`
@@ -167,12 +185,14 @@ type TaskRow struct {
 	LeadRef     *string      `csv:"lead_ref" validate:"omitempty,max=255,excluded_with=MatterRef" ref:"leads"`
 	Title       string       `csv:"title" validate:"required,max=200"`
 	Description *string      `csv:"description" validate:"omitempty,max=2000"`
+	Subtasks    []string     `csv:"subtasks" validate:"omitempty,dive,subtask"`
 	Priority    string       `csv:"priority" validate:"required,oneof=none low medium high urgent"`
 	Status      string       `csv:"status" validate:"required,oneof=incompleted completed"`
 	DueDate     *models.Date `csv:"due_date"`
 	AssignedTo  []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	CompletedBy *string      `csv:"completed_by" validate:"omitempty,email" member:"true"`
 	CompletedAt *time.Time   `csv:"completed_at"`
+	Reminders   []string     `csv:"reminders" validate:"omitempty,dive,reminder"`
 	Tags        []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 }
@@ -192,6 +212,7 @@ type EventRow struct {
 	OfficeID    *int64    `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	StaffAttend []string  `csv:"staff_attend" validate:"omitempty,dive,email" member:"true"`
 	Private     bool      `csv:"private"`
+	Reminders   []string  `csv:"reminders" validate:"omitempty,dive,reminder"`
 	Tags        []string  `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 }

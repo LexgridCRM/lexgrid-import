@@ -155,6 +155,7 @@ Not imported yet: documents, emails, billing (invoices, expenses, time entries, 
 - **Rows link by ref, not id.** A child row points at its parent with `matter_ref`, `contact_ref`, `company_ref`, `lead_ref`, `task_ref` or `parent_company_ref`.
 - **Members are given by email** in `created_by`, `assigned_to`, `completed_by`, `staff_attend` and `member`. The email must belong to a member in `metadata.json`. Suspended members are fine. For someone who isn't a member, leave the column blank and tag the row `author:<Name>` (who wrote it) or `staff:<Name>` (staff and assignees).
 - **Every template has `tags`**, a `|`-separated list of up to 50 characters each.
+- **Subtasks and reminders:** `tasks.csv` `subtasks` is the checklist, with `[x] ` in front of done items: `Call precinct|[x] Pay fee`. Tasks and events have `reminders`: `email` or `popup`, a space, then a timestamp, like `email 2024-03-31T09:00:00-05:00`.
 - **Lookups are given by id** from `metadata.json`: `practice_area_id`, `matter_stage_id`, `stage_id`, `office_id`, `source_id`, `industry_id`, `group_ids` and `event_type_id`.
 - **Dates:**
   - `date` columns (`date_of_birth`, `date_opened`, `due_date`…) take `2024-03-01`.

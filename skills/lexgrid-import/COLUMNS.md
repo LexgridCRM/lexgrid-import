@@ -19,6 +19,8 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 - `max=N`: at most N characters. On a list, before `each`, at most N items.
 - `e164`: phone in E.164, `+12025550123`.
 - `phone_label`: a phone in E.164, then optionally a space and a label of at most 50 characters, `+17185550100 Mother`.
+- `subtask`: the subtask's text, at most 300 characters. Start it with `[x]` when it's done, `[x] Call the client`.
+- `reminder`: `email` or `popup`, a space, then an RFC 3339 timestamp, `email 2024-03-01T09:00:00-05:00`.
 - `email`, `url`: a valid email address or URL.
 - `oneof=a b c`: exactly one of the listed values.
 - `gt=0`, `gte=0`, `lte=99.99`: number bounds.
@@ -228,12 +230,14 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `lead_ref` | text |  | `max=255, excluded_with=matter_ref` | leads.csv ref |
 | `title` | text | yes | `max=200` |  |
 | `description` | text |  | `max=2000` |  |
+| `subtasks` | list of text |  | `each subtask` |  |
 | `priority` | text | yes | `oneof=none low medium high urgent` |  |
 | `status` | text | yes | `oneof=incompleted completed` |  |
 | `due_date` | date |  |  |  |
 | `assigned_to` | list of text |  | `each email` | member email |
 | `completed_by` | text |  | `email` | member email |
 | `completed_at` | timestamp |  |  |  |
+| `reminders` | list of text |  | `each reminder` |  |
 | `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
@@ -257,6 +261,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
 | `staff_attend` | list of text |  | `each email` | member email |
 | `private` | bool |  |  |  |
+| `reminders` | list of text |  | `each reminder` |  |
 | `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |

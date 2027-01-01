@@ -102,6 +102,8 @@ Two kinds need more than a create call:
 - A blank `date_opened` (matters) or `date_added` (leads) takes the date of the row's `created_at`. With no `created_at` either, it stays blank. Fill `created_at` from the old system whenever it has one.
 - Lists are separated by `|`. Booleans are `true` or `false`. Countries are two-letter codes like `US`.
 - Text over a column's `max`: split a long note into several notes, with refs like `n12-1` and `n12-2` and "(1/2)" in the name. For other columns, tell the user instead of quietly cutting text off.
+- Subtasks and checklist items go in `tasks.csv` `subtasks`, separated by `|`, with `[x] ` in front of the done ones: `Call precinct|[x] Pay fee`. Each is at most 300 characters. A subtask's own assignee or due date has no column, so add it to the text: `Call precinct (Jane, due 2024-03-31)`. Change a `|` inside the text to `/`.
+- Reminders go in `reminders` on tasks and events: `email` or `popup`, a space, then an RFC 3339 timestamp, like `email 2024-03-31T09:00:00-05:00`. Use `popup` for in-app and push reminders. Turn a relative reminder ("1 day before") into a real time: count from an event's `start_time`, or from 09:00 on a task's `due_date` in the firm's time zone. Leave out reminders that are already in the past, and count them in your report.
 - Call logs, texts, status updates and other history with no template of their own go in `notes.csv`. Give each a clear `name`, like `Call log` or `Text message`, and its original `created_at`.
 
 ### No column for it
@@ -112,7 +114,6 @@ Put these in the same place every time:
 - **All-day events:** `start_time` at `00:00:00` on the first day and `end_time` at `23:59:59` on the last, in the firm's time zone.
 - **Archived or inactive records:** ask the user whether to import them. Archived records that do come over get the tag `archived`. Every template has a `tags` column, tasks, events and notes included.
 - **SOL dates and insurance details** (carrier, claim number, adjuster): matter custom fields. LexGrid's SOL and insurance features can't be filled by the import, so tell the user to set them up in LexGrid afterwards.
-- **Subtasks or checklists:** in the task's `description`, one per line.
 - **A lead's address:** `leads.csv` has the same address columns as contacts and companies.
 - **A lead's office, a license state, or any other field with no column:** a custom field on that entity, created as in [Missing lookups](#missing-lookups). Ask the user first.
 - **Anything else:** ask the user, and list it in your report.
