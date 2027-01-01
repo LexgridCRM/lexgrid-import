@@ -88,8 +88,6 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `email` | text |  | `email` |  |
 | `website` | text |  | `url, max=255` |  |
 | `company_name` | text |  | `max=100` |  |
-| `preferred_contact_method` | text |  | `oneof=email phone text` |  |
-| `language` | list of text |  | `each max=50` |  |
 | `private_notes` | text |  | `max=5000` |  |
 | `industry_id` | integer |  | `gt=0` | metadata.json industries id |
 | `budget` | integer |  |  |  |
@@ -98,7 +96,6 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
 | `group_ids` | list of integer |  | `each gt=0` | metadata.json contactGroups id |
 | `tags` | list of text |  | `each max=50` |  |
-| `aliases` | list of text |  | `each max=100` |  |
 | `home_phone` | text |  | `e164` |  |
 | `work_phone` | text |  | `e164` |  |
 | `other_phones` | list of text |  | `max=10, each phone_label` |  |
@@ -118,6 +115,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `passport_number` | text |  | `max=9, alphanum` |  |
 | `drivers_license` | text |  | `max=15, alphanum` |  |
 | `tax_id` | text |  | `ssn\|ein` |  |
+| `aliases` | list of text |  | `each max=100` |  |
+| `language` | list of text |  | `each max=50` |  |
+| `preferred_contact_method` | text |  | `oneof=email phone text` |  |
 | `address` | text |  | `max=200` |  |
 | `address2` | text |  | `max=200` |  |
 | `city` | text |  | `max=50` |  |
@@ -184,6 +184,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `passport_number` | text |  | `max=9, alphanum` |  |
 | `drivers_license` | text |  | `max=15, alphanum` |  |
 | `tax_id` | text |  | `ssn\|ein` |  |
+| `aliases` | list of text |  | `each max=100` |  |
+| `language` | list of text |  | `each max=50` |  |
+| `preferred_contact_method` | text |  | `oneof=email phone text` |  |
 | `address` | text |  | `max=200` |  |
 | `address2` | text |  | `max=200` |  |
 | `city` | text |  | `max=50` |  |

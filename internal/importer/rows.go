@@ -85,29 +85,29 @@ type PersonCols struct {
 	PassportNumber        *string      `csv:"passport_number" validate:"omitempty,max=9,alphanum"`
 	DriversLicense        *string      `csv:"drivers_license" validate:"omitempty,max=15,alphanum"`
 	TaxID                 *string      `csv:"tax_id" validate:"omitempty,ssn|ein"`
+	Aliases               []string     `csv:"aliases" validate:"omitempty,dive,max=100"`
+	Language              []string     `csv:"language" validate:"omitempty,dive,max=50"`
+	PreferredContact      *string      `csv:"preferred_contact_method" validate:"omitempty,oneof=email phone text"`
 }
 
 type ContactRow struct {
-	Ref                    string       `csv:"ref" validate:"required,max=255"`
-	FirstName              string       `csv:"first_name" validate:"required,max=50"`
-	MiddleName             *string      `csv:"middle_name" validate:"omitempty,max=50"`
-	LastName               string       `csv:"last_name" validate:"required,max=50"`
-	Phone                  *string      `csv:"phone" validate:"omitempty,e164"`
-	Fax                    *string      `csv:"fax" validate:"omitempty,e164"`
-	Email                  *string      `csv:"email" validate:"omitempty,email"`
-	Website                *string      `csv:"website" validate:"omitempty,url,max=255"`
-	CompanyName            *string      `csv:"company_name" validate:"omitempty,max=100"`
-	PreferredContactMethod *string      `csv:"preferred_contact_method" validate:"omitempty,oneof=email phone text"`
-	Language               []string     `csv:"language" validate:"omitempty,dive,max=50"`
-	PrivateNotes           *string      `csv:"private_notes" validate:"omitempty,max=5000"`
-	IndustryID             *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries" name:"industry"`
-	Budget                 *int64       `csv:"budget"`
-	LastContactDate        *models.Date `csv:"last_contact_date"`
-	NextFollowUpDate       *models.Date `csv:"next_follow_up_date"`
-	SourceID               *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
-	GroupIDs               []int64      `csv:"group_ids" validate:"omitempty,dive,gt=0" lookup:"contactGroups" name:"groups"`
-	Tags                   []string     `csv:"tags" validate:"omitempty,dive,max=50"`
-	Aliases                []string     `csv:"aliases" validate:"omitempty,dive,max=100"`
+	Ref              string       `csv:"ref" validate:"required,max=255"`
+	FirstName        string       `csv:"first_name" validate:"required,max=50"`
+	MiddleName       *string      `csv:"middle_name" validate:"omitempty,max=50"`
+	LastName         string       `csv:"last_name" validate:"required,max=50"`
+	Phone            *string      `csv:"phone" validate:"omitempty,e164"`
+	Fax              *string      `csv:"fax" validate:"omitempty,e164"`
+	Email            *string      `csv:"email" validate:"omitempty,email"`
+	Website          *string      `csv:"website" validate:"omitempty,url,max=255"`
+	CompanyName      *string      `csv:"company_name" validate:"omitempty,max=100"`
+	PrivateNotes     *string      `csv:"private_notes" validate:"omitempty,max=5000"`
+	IndustryID       *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries" name:"industry"`
+	Budget           *int64       `csv:"budget"`
+	LastContactDate  *models.Date `csv:"last_contact_date"`
+	NextFollowUpDate *models.Date `csv:"next_follow_up_date"`
+	SourceID         *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
+	GroupIDs         []int64      `csv:"group_ids" validate:"omitempty,dive,gt=0" lookup:"contactGroups" name:"groups"`
+	Tags             []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	PersonCols
 	AddressCols
 	SocialCols

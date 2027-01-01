@@ -189,7 +189,7 @@ Firm-specific fields go in a column named `cf.<key>`, like `cf.court`. Companies
 | `integer` | `42` |
 | `float` | `12.5` |
 | `bool` | `true` or `false` |
-| `date` | RFC 3339 timestamp with offset, like `2024-03-01T00:00:00-05:00` (unlike date columns, a plain date isn't accepted here) |
+| `date` | A plain date like `2024-03-01` (stored as midnight in the firm's time zone) or an RFC 3339 timestamp with offset |
 | `dropdown` | Exactly one of the field's `options` |
 | `checkbox` | One or more `options`, separated by `\|` |
 
