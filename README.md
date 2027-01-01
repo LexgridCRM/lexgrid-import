@@ -34,12 +34,12 @@ notes.csv            18400 rows, 18399 valid
 
 There is no importer per app. LexGrid has one set of CSV templates, and the old data is converted into them.
 
-1. **Set things up in LexGrid first.** Members, practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them. Anything missing except members and practice areas can be added in LexGrid's settings or through the API (`POST /v1/meta-fields/{type}`, `POST /v1/meta-fields/office`, `POST /v1/custom-fields`). LexGrid title-cases names and keeps them unique regardless of case, so if your data says `litigation` and LexGrid has `Litigation`, use LexGrid's. Creating it again returns `409` with the existing id.
+1. **Set things up in LexGrid first.** Members, practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them. Anything missing except practice areas can be added in LexGrid's settings or through the API (`POST /v1/meta-fields/{type}`, `POST /v1/meta-fields/office`, `POST /v1/custom-fields`, `POST /v1/members/invites`). An invited member has a user id only after they accept, so download `metadata.json` after they've joined. LexGrid title-cases names, drops emoji and keeps names unique regardless of case, so if your data says `litigation` and LexGrid has `Litigation`, use LexGrid's. Creating it again returns `409` with the existing id. Practice areas are Personal Injury, Immigration and `Other`: map other case types to `Other` and keep the old name as a tag.
 2. **Download `metadata.json`** from LexGrid. It lists the ids of everything from step 1, and the members' emails.
 3. **Fill the templates.** You, your IT team or an AI assistant convert the old export into the CSV templates, using the ids and emails from `metadata.json`.
 4. **Check the files** with `lexgrid-import validate`, and fix what it reports.
-5. **Upload.** Run a dry run first, then the real upload. Valid rows are imported in the background. Bad rows are skipped and listed in a downloadable error file.
-6. **Undo if needed.** One action removes everything that import created.
+5. **Upload.** Run a dry run first, then the real upload. The dry run runs the real import against the database and rolls it back. Valid rows are imported in the background. Bad rows are skipped and listed in a downloadable error file. The CSVs are kept in the firm's bucket under `imports`.
+6. **Undo if needed, within 24 hours.** One action permanently deletes everything that import created. There's no trash for it.
 
 ## Install
 
@@ -153,7 +153,8 @@ Not imported yet: documents, emails, billing (invoices, expenses, time entries, 
 - **The first row is the header.** Column order doesn't matter. Unknown columns are an error. Optional columns can be left out.
 - **Every row has a `ref`.** It is any text that's unique within its file, such as the old system's id. Keep refs the same if you convert again: LexGrid remembers them, which is what stops a re-upload from creating duplicates.
 - **Rows link by ref, not id.** A child row points at its parent with `matter_ref`, `contact_ref`, `company_ref`, `lead_ref`, `task_ref` or `parent_company_ref`.
-- **Members are given by email** in `created_by`, `assigned_to`, `completed_by`, `staff_attend` and `member`. The email must belong to a member in `metadata.json`. Suspended members are fine. `created_by` can be blank, for staff who have left.
+- **Members are given by email** in `created_by`, `assigned_to`, `completed_by`, `staff_attend` and `member`. The email must belong to a member in `metadata.json`. Suspended members are fine. For someone who isn't a member, leave the column blank and tag the row `author:<Name>` (who wrote it) or `staff:<Name>` (staff and assignees).
+- **Every template has `tags`**, a `|`-separated list of up to 50 characters each.
 - **Lookups are given by id** from `metadata.json`: `practice_area_id`, `matter_stage_id`, `stage_id`, `office_id`, `source_id`, `industry_id`, `group_ids` and `event_type_id`.
 - **Dates:**
   - `date` columns (`date_of_birth`, `date_opened`, `due_date`…) take `2024-03-01`.
@@ -237,17 +238,21 @@ Send one `file` part per CSV, named exactly like the template. Each file can be 
 }
 ```
 
+The dry run inserts every row inside a transaction and rolls it back, so it also reports clashes with records already in LexGrid, such as a matter with the same title and number, and `counts` shows what a real run would create. Nothing is stored.
+
 Run it again with `dryRun=false` to import. The response then includes a `batchID`. Bad rows don't block the import: valid rows are imported and bad ones are skipped. A row whose parent was skipped is skipped too.
 
 | Request | Purpose |
 |---|---|
 | `GET /v1/import/{batchID}` | Progress: `status` (`pending`, `running`, `completed`, `failed`, `undone`), `doneRows` of `totalRows`, and per-file `counts` of `created`, `skipped`, `failed` and `existing`. |
 | `GET /v1/import/{batchID}/issues` | Every skipped or failed row as CSV: `file,row,column,reason`. |
-| `DELETE /v1/import/{batchID}` | Undo. Removes every row the import created, even ones edited since. |
+| `DELETE /v1/import/{batchID}` | Undo, within 24 hours of finishing. Permanently deletes every row the import created, even ones edited since, plus its CSVs. Documents, claims, insurance and party links added to imported matters, contacts and companies go with them; notes, tasks and events attached to them stay as firm records. |
 
 **Uploading again is safe.** Refs are remembered per firm. Rows already imported are counted as `existing` and skipped, so you can fix the rows that failed and upload the same files again without making duplicates.
 
-**Imports are quiet.** Imported rows don't fire workflows, notifications, emails, calendar sync or activity entries. Contact details are still encrypted, and the data still goes into conflict checks.
+**Imports are quiet.** Imported rows don't fire workflows, notifications, emails, calendar sync or activity entries, and the audit log gets one entry per import, not one per row. Contact details are still encrypted.
+
+**No conflict checks on import.** Imported contacts, companies and leads are indexed, so records added later are checked against them. Imported records aren't checked against each other or against what was already there; refresh a record's conflict report to check it.
 
 ## Using it with an AI assistant
 

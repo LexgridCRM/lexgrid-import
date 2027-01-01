@@ -152,6 +152,14 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `assigned_to` | list of text |  | `each email` | member email |
 | `tags` | list of text |  | `each max=50` |  |
 | `date_added` | date |  |  |  |
+| `address` | text |  | `max=200` |  |
+| `address2` | text |  | `max=200` |  |
+| `city` | text |  | `max=50` |  |
+| `state` | text |  | `max=50` |  |
+| `zipcode` | text |  | `max=10` |  |
+| `county` | text |  | `max=50` |  |
+| `country` | text |  | `iso3166_1_alpha2` |  |
+| `address_type` | text |  | `oneof=home work mailing billing` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -226,6 +234,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `assigned_to` | list of text |  | `each email` | member email |
 | `completed_by` | text |  | `email` | member email |
 | `completed_at` | timestamp |  |  |  |
+| `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -248,6 +257,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
 | `staff_attend` | list of text |  | `each email` | member email |
 | `private` | bool |  |  |  |
+| `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -265,6 +275,7 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `name` | text | yes | `max=200` |  |
 | `note` | text | yes | `max=5000` |  |
 | `private` | bool |  |  |  |
+| `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |

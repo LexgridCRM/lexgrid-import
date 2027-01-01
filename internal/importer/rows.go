@@ -112,6 +112,7 @@ type LeadRow struct {
 	AssignedTo        []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	Tags              []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	DateAdded         *models.Date `csv:"date_added"`
+	AddressCols
 	Audit
 	Custom map[string]string `csv:"cf.*"`
 }
@@ -172,6 +173,7 @@ type TaskRow struct {
 	AssignedTo  []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	CompletedBy *string      `csv:"completed_by" validate:"omitempty,email" member:"true"`
 	CompletedAt *time.Time   `csv:"completed_at"`
+	Tags        []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 }
 
@@ -190,18 +192,20 @@ type EventRow struct {
 	OfficeID    *int64    `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	StaffAttend []string  `csv:"staff_attend" validate:"omitempty,dive,email" member:"true"`
 	Private     bool      `csv:"private"`
+	Tags        []string  `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 }
 
 type NoteRow struct {
-	Ref        string  `csv:"ref" validate:"required,max=255"`
-	MatterRef  *string `csv:"matter_ref" validate:"omitempty,max=255" ref:"matters"`
-	ContactRef *string `csv:"contact_ref" validate:"omitempty,max=255" ref:"contacts"`
-	CompanyRef *string `csv:"company_ref" validate:"omitempty,max=255" ref:"companies"`
-	LeadRef    *string `csv:"lead_ref" validate:"omitempty,max=255" ref:"leads"`
-	TaskRef    *string `csv:"task_ref" validate:"omitempty,max=255" ref:"tasks"`
-	Name       string  `csv:"name" validate:"required,max=200"`
-	Note       string  `csv:"note" validate:"required,max=5000"`
-	Private    bool    `csv:"private"`
+	Ref        string   `csv:"ref" validate:"required,max=255"`
+	MatterRef  *string  `csv:"matter_ref" validate:"omitempty,max=255" ref:"matters"`
+	ContactRef *string  `csv:"contact_ref" validate:"omitempty,max=255" ref:"contacts"`
+	CompanyRef *string  `csv:"company_ref" validate:"omitempty,max=255" ref:"companies"`
+	LeadRef    *string  `csv:"lead_ref" validate:"omitempty,max=255" ref:"leads"`
+	TaskRef    *string  `csv:"task_ref" validate:"omitempty,max=255" ref:"tasks"`
+	Name       string   `csv:"name" validate:"required,max=200"`
+	Note       string   `csv:"note" validate:"required,max=5000"`
+	Private    bool     `csv:"private"`
+	Tags       []string `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 }

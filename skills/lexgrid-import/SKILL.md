@@ -50,31 +50,32 @@ You need three things. Check for each one and ask the user for anything missing:
 
 ## Missing lookups
 
-The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup. Practice areas are the one exception, see below.
+The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup. People who won't become members and practice areas are the exceptions, see below.
 
 1. **Match names loosely first.** Compare without case, extra spaces, punctuation or emoji. If `metadata.json` has the stage `Litigation` and the export says `litigation` or `LITIGATION `, use LexGrid's `Litigation` id. LexGrid keeps names unique regardless of case, so creating it again fails anyway.
 
-   Then check for collisions: two different values in the old system that become the same name, like `Dropped` and `🗑️ Dropped`. They were separate on purpose, so don't merge them quietly. Show them to the user and ask whether to merge them or rename one.
+   Then check for collisions: two different values in the old system that become the same name, like `Dropped` and `🗑️ Dropped`. LexGrid strips emoji before it checks names, so both can't exist as they are: on purpose, they're one name in LexGrid. They were separate in the old system, so don't merge them quietly. Show them to the user and ask whether to merge them or rename one.
 2. **List what's really missing** and what you'd create for each, and wait for the user's OK. Creating lookups changes the firm's setup.
 3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid drops emoji and title-cases the name (`🔥 pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A name that's only emoji is rejected. A `409` means the name already exists: its `id` and `name` are in `details`, so use that id instead of creating another.
 
    | Missing | Request | Body |
    |---|---|---|
-   | Matter stage | `POST /v1/meta-fields/matter-stage` | `{"stage": "Litigation"}`, at most 30 characters |
+   | Matter stage | `POST /v1/meta-fields/matter-stage` | `{"stage": "Litigation"}`, at most 60 characters |
    | Event type | `POST /v1/meta-fields/event-type` | `{"name": "Deposition", "color": "#DC2626"}` |
    | Industry | `POST /v1/meta-fields/industry` | `{"name": "Construction"}` |
    | Referral source | `POST /v1/meta-fields/refer-source` | `{"name": "Doctor referral"}` |
    | Contact group | `POST /v1/meta-fields/contact-group` | `{"name": "Medical providers", "description": "Doctors and clinics", "color": "#4F46E5"}`. The name is at most 30 characters, and the description is required. |
-   | Office | `POST /v1/meta-fields/office` | `name`, `phone` (E.164), `address`, `city`, `state`, `zipcode` and `country` are required. Ask the user for the real details and never make them up. |
-   | Custom field | `POST /v1/custom-fields` | `{"entityType": "matter", "label": "Collision type", "fieldType": "dropdown", "value": ["Rear-end", "T-bone"]}`. `value` holds the options for `dropdown` and `checkbox`. LexGrid makes the key from the label. |
+   | Office | `POST /v1/meta-fields/office` | `name`, `address`, `city`, `state`, `zipcode` and `country` are required; `phone` (E.164) is optional. Ask the user for the real details and never make them up. |
+   | Custom field | `POST /v1/custom-fields` | `{"entityType": "matter", "label": "Collision type", "fieldType": "dropdown", "value": ["Rear-end", "T-bone"]}`. `value` holds the options for `dropdown` and `checkbox`. `key` is optional: send a camelCase one like `collisionType`, or leave it out and LexGrid builds it from the label (`Girlfriend's Address` becomes `girlfriendsAddress`). Any other key is a `400`. Leads have custom fields too (`entityType: "lead"`, `cf.*` columns on `leads.csv`). |
 
    Full request and response details are in the docs: [meta fields](https://docs.lexgrid.io/api-reference/meta-fields/create-a-meta-field.md), [offices](https://docs.lexgrid.io/api-reference/meta-fields/create-an-office.md) and [custom fields](https://docs.lexgrid.io/api-reference/custom-fields/create-a-custom-field.md).
 4. **Download `metadata.json` again** (`GET /v1/import/metadata`), take the new ids and `cf.` keys from it, and rerun `validate`. Don't guess an id or key from the create response.
 
-Two things can't be created through the API:
+Two kinds need more than a create call:
 
-- **Members:** the firm's owner or an admin invites them in LexGrid. Until they join, leave the member columns blank where that's allowed, and tell the user which rows are affected.
-- **Practice areas:** LexGrid has one fixed list for every firm. Map each old case type to the closest one and confirm with the user. If the firm wants to keep the old name, put it in a matter custom field such as `Original case type`.
+- **Members:** ask the user which old staff are still at the firm. With their OK, invite them with `POST /v1/members/invites` (`members` write scope, and the key's owner must be an owner or admin): `[{"email": "jane@firm.com", "role": 3}]`, with a role id from `GET /v1/roles`. An invite only gets a user id when the person accepts it, so the order is: invite, wait until they've joined, download `metadata.json` again, then import. Records belonging to someone who hasn't joined come in without them.
+  - For anyone who won't be a member (staff who left, or who haven't joined yet), leave the member column blank and add a tag instead: `author:<Name>` on records they wrote (`created_by`), `staff:<Name>` for staff on matters and leads (`matter_staff`, `assigned_to`) and for task assignees. Tags are at most 50 characters. Every record type has a `tags` column.
+- **Practice areas:** LexGrid covers Personal Injury and Immigration, plus a global `Other`. Map other case types (divorce, landlord/tenant and so on) to `Other`, and keep the old name as a tag, like `Divorce`, so the firm can find those cases. Leave `practice_area_id` blank when the case type is unknown. Tell the user that `Other` matters get no statute of limitations or insurance deadlines, because LexGrid has no rules for them.
 
 ## Conversion rules
 
@@ -87,7 +88,7 @@ Two things can't be created through the API:
 **Who's who**
 
 - Clients and other people on a matter go in `matter_parties.csv` with a `role`, like `client`, `opposing_party` or `insurer`. Use role `other` with a `custom_role_label` for anything else.
-- Members go in by email. A blank `created_by` is fine for staff who have left. Other member columns must be real members, so drop names you can't map and tell the user.
+- Members go in by email. Member columns must be real members: for anyone else, leave the column blank and use the `author:` and `staff:` tags from [Missing lookups](#missing-lookups). Tell the user which rows are affected.
 - A matter's lead attorney is its `matter_staff.csv` row with `is_primary` true, at most one per matter. A source column like "lead attorney" or "responsible attorney" becomes that row.
 - Organizations go in `companies.csv`. People go in `contacts.csv`, which needs a first and a last name. Ask the user about a person with only one name. Don't make one up.
 
@@ -109,10 +110,11 @@ Put these in the same place every time:
 
 - **A matter that's closed with no close date:** `date_closed` is how LexGrid knows a matter is closed. Use the matter's last activity date in the export (its latest note, task, event or stage change), and add the tag `closed-date-estimated`. Ask the user first.
 - **All-day events:** `start_time` at `00:00:00` on the first day and `end_time` at `23:59:59` on the last, in the firm's time zone.
-- **Archived or inactive records:** ask the user whether to import them. Archived contacts and companies that do come over get the tag `archived`.
+- **Archived or inactive records:** ask the user whether to import them. Archived records that do come over get the tag `archived`. Every template has a `tags` column, tasks, events and notes included.
 - **SOL dates and insurance details** (carrier, claim number, adjuster): matter custom fields. LexGrid's SOL and insurance features can't be filled by the import, so tell the user to set them up in LexGrid afterwards.
 - **Subtasks or checklists:** in the task's `description`, one per line.
-- **A lead's office:** leads have no office column, so tell the user.
+- **A lead's address:** `leads.csv` has the same address columns as contacts and companies.
+- **A lead's office, a license state, or any other field with no column:** a custom field on that entity, created as in [Missing lookups](#missing-lookups). Ask the user first.
 - **Anything else:** ask the user, and list it in your report.
 
 **Not imported:** documents, emails, billing (invoices, expenses, time entries, trust) and messages. Tell the user these have to be moved another way.
@@ -148,7 +150,7 @@ These requests leave the machine. Search with endpoint names, fields and error c
 
 ## Uploading, only if the user asks you to
 
-With an API key, always dry-run first:
+With an API key, always dry-run first. The dry run runs the real import inside a database transaction and rolls it back, so it also catches clashes with what's already in LexGrid, like a matter whose title and number already exist (`a matter titled "X" with number "Y" already exists (id 1234)`). `counts` shows what a real run would create, fail or skip.
 
 ```sh
 curl -H "Authorization: Bearer $LEXGRID_API_KEY" "$LEXGRID_API_URL/v1/import" \
@@ -156,18 +158,20 @@ curl -H "Authorization: Bearer $LEXGRID_API_KEY" "$LEXGRID_API_URL/v1/import" \
 ```
 
 1. Show the user the counts and issues, and get an explicit go-ahead.
-2. Send the same request with `dryRun=false`.
+2. Send the same request with `dryRun=false`. The CSVs are saved in the firm's bucket under `imports` → `import-<date>-<time>`.
 3. Poll `GET /v1/import/{batchID}` until `status` is `completed` or `failed`.
 4. Fetch `GET /v1/import/{batchID}/issues` for the rows that were skipped.
 
-Uploading the same files again imports only rows with new refs. Rows already imported are skipped, even when they changed, so a re-upload can't fix them. Fixing them means undoing the import and uploading again.
+Uploading the same files again adds nothing new: rows already imported are skipped, even when they changed. Use it to retry the rows that failed, after fixing why they failed. A re-upload can't fix imported rows; that means undoing the import and uploading again.
 
-Never call `DELETE /v1/import/{batchID}`, which undoes the whole import, unless the user asks for exactly that. Undo moves the imported records to the trash, which the API can't empty. It doesn't remove what you created outside the import: stages, offices, custom fields and other lookups stay. The firm's first office becomes the primary office, and it can't be deleted until another office is made primary in LexGrid. Tell the user this before you create anything.
+Imports don't run conflict checks. Imported contacts, companies and leads are indexed, so records the firm adds later are checked against them, but imported records aren't checked against each other or against what was already there. Tell the user.
+
+Never call `DELETE /v1/import/{batchID}`, which undoes the whole import, unless the user asks for exactly that. Undo **permanently deletes** the imported records, edited or not, and the import's CSVs. There is no trash and no restore. It only works within 24 hours of the import finishing, and after that returns `409`. Anything added to imported matters, contacts and companies since goes with them (documents, claims, insurance, party links); notes, tasks and events attached to them stay as firm-level records. It doesn't remove what you created outside the import: stages, offices, custom fields and other lookups stay. The firm's first office becomes the primary office, and it can't be deleted until another office is made primary in LexGrid. Tell the user this before you create anything.
 
 **Checking the result:** compare the counts from `GET /v1/import/{batchID}` with your files first. If you spot-check records through the API:
 
 - `GET /v1/events` needs `from` and `to`, at most 62 days apart.
-- `GET /v1/notes` with no parent filter lists only the firm's notes that aren't attached to anything. Pass `matter_id`, `contact_id`, `company_id` or `lead_id` to see a record's notes.
+- `GET /v1/notes` with no parent filter lists only the firm's notes that aren't attached to anything. Pass `matter_id`, `contact_id`, `company_id` or `lead_id` to see a record's notes, or `tag` (like `author:Jane Roe`) to list tagged notes from every parent. Tasks and events take `tag` too.
 
 ## Client data
 
