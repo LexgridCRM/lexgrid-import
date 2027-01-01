@@ -1,2 +1,2 @@
-ref,name,primary_phone,email,website,city,state,country,tags
-co1,Acme Insurance Co,+12025550100,claims@example.com,https://example.com,Albany,NY,US,insurer
+ref,parent_company_ref,name,primary_phone,secondary_phone,fax,website,email,private_notes,tags,address,address2,city,state,zipcode,county,country,address_type,linkedin_url,facebook_url,instagram_url,x_url,created_by,created_at,updated_at
+co1,,Acme Insurance Co,+12025550100,,,https://example.com,claims@example.com,,insurer,,,Albany,NY,,,US,,,,,,,,

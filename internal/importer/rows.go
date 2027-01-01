@@ -65,38 +65,41 @@ type CompanyRow struct {
 	Custom map[string]string `csv:"cf.*"`
 }
 
+type PersonCols struct {
+	HomePhone             *string      `csv:"home_phone" validate:"omitempty,e164"`
+	WorkPhone             *string      `csv:"work_phone" validate:"omitempty,e164"`
+	OtherPhones           []string     `csv:"other_phones" validate:"omitempty,max=10,dive,phone_label"`
+	WorkEmail             *string      `csv:"work_email" validate:"omitempty,email"`
+	Sex                   *string      `csv:"sex" validate:"omitempty,oneof=male female other"`
+	DateOfBirth           *models.Date `csv:"date_of_birth"`
+	JobTitle              *string      `csv:"job_title" validate:"omitempty,max=100"`
+	SpouseName            *string      `csv:"spouse_name" validate:"omitempty,max=100"`
+	NextOfKin             *string      `csv:"next_of_kin" validate:"omitempty,max=100"`
+	BusinessEIN           *string      `csv:"business_ein" validate:"omitempty,ein"`
+	BusinessType          *string      `csv:"business_type" validate:"omitempty,max=200"`
+	SSN                   *string      `csv:"ssn" validate:"omitempty,ssn"`
+	EmergencyContactName  *string      `csv:"emergency_contact_name" validate:"omitempty,max=100"`
+	EmergencyContactPhone *string      `csv:"emergency_contact_phone" validate:"omitempty,e164"`
+	EmergencyRelationship *string      `csv:"emergency_contact_relationship" validate:"omitempty,max=50"`
+	TimeZone              *string      `csv:"time_zone" validate:"omitempty,max=50"`
+	PassportNumber        *string      `csv:"passport_number" validate:"omitempty,max=9,alphanum"`
+	DriversLicense        *string      `csv:"drivers_license" validate:"omitempty,max=15,alphanum"`
+	TaxID                 *string      `csv:"tax_id" validate:"omitempty,ssn|ein"`
+}
+
 type ContactRow struct {
 	Ref                    string       `csv:"ref" validate:"required,max=255"`
 	FirstName              string       `csv:"first_name" validate:"required,max=50"`
 	MiddleName             *string      `csv:"middle_name" validate:"omitempty,max=50"`
 	LastName               string       `csv:"last_name" validate:"required,max=50"`
 	Phone                  *string      `csv:"phone" validate:"omitempty,e164"`
-	HomePhone              *string      `csv:"home_phone" validate:"omitempty,e164"`
-	WorkPhone              *string      `csv:"work_phone" validate:"omitempty,e164"`
 	Fax                    *string      `csv:"fax" validate:"omitempty,e164"`
-	OtherPhones            []string     `csv:"other_phones" validate:"omitempty,max=10,dive,phone_label"`
 	Email                  *string      `csv:"email" validate:"omitempty,email"`
-	WorkEmail              *string      `csv:"work_email" validate:"omitempty,email"`
 	Website                *string      `csv:"website" validate:"omitempty,url,max=255"`
-	Sex                    *string      `csv:"sex" validate:"omitempty,oneof=male female other"`
-	DateOfBirth            *models.Date `csv:"date_of_birth"`
-	JobTitle               *string      `csv:"job_title" validate:"omitempty,max=100"`
 	CompanyName            *string      `csv:"company_name" validate:"omitempty,max=100"`
 	PreferredContactMethod *string      `csv:"preferred_contact_method" validate:"omitempty,oneof=email phone text"`
 	Language               []string     `csv:"language" validate:"omitempty,dive,max=50"`
 	PrivateNotes           *string      `csv:"private_notes" validate:"omitempty,max=5000"`
-	SpouseName             *string      `csv:"spouse_name" validate:"omitempty,max=100"`
-	NextOfKin              *string      `csv:"next_of_kin" validate:"omitempty,max=100"`
-	BusinessEIN            *string      `csv:"business_ein" validate:"omitempty,ein"`
-	BusinessType           *string      `csv:"business_type" validate:"omitempty,max=200"`
-	SSN                    *string      `csv:"ssn" validate:"omitempty,ssn"`
-	EmergencyContactName   *string      `csv:"emergency_contact_name" validate:"omitempty,max=100"`
-	EmergencyContactPhone  *string      `csv:"emergency_contact_phone" validate:"omitempty,e164"`
-	EmergencyRelationship  *string      `csv:"emergency_contact_relationship" validate:"omitempty,max=50"`
-	TimeZone               *string      `csv:"time_zone" validate:"omitempty,max=50"`
-	PassportNumber         *string      `csv:"passport_number" validate:"omitempty,max=9,alphanum"`
-	DriversLicense         *string      `csv:"drivers_license" validate:"omitempty,max=15,alphanum"`
-	TaxID                  *string      `csv:"tax_id" validate:"omitempty,ssn|ein"`
 	IndustryID             *int64       `csv:"industry_id" validate:"omitempty,gt=0" lookup:"industries" name:"industry"`
 	Budget                 *int64       `csv:"budget"`
 	LastContactDate        *models.Date `csv:"last_contact_date"`
@@ -105,6 +108,7 @@ type ContactRow struct {
 	GroupIDs               []int64      `csv:"group_ids" validate:"omitempty,dive,gt=0" lookup:"contactGroups" name:"groups"`
 	Tags                   []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Aliases                []string     `csv:"aliases" validate:"omitempty,dive,max=100"`
+	PersonCols
 	AddressCols
 	SocialCols
 	Audit
@@ -120,17 +124,27 @@ type LeadRow struct {
 	CompanyName       *string      `csv:"company_name" validate:"required_if=LeadType company,omitempty,max=100"`
 	Status            string       `csv:"status" validate:"required,oneof=new contacted qualified converted closed"`
 	Phone             *string      `csv:"phone" validate:"omitempty,e164"`
+	SecondaryPhone    *string      `csv:"secondary_phone" validate:"excluded_unless=LeadType company,omitempty,e164"`
+	Fax               *string      `csv:"fax" validate:"omitempty,e164"`
 	Email             *string      `csv:"email" validate:"omitempty,email"`
+	Website           *string      `csv:"website" validate:"omitempty,url,max=255"`
+	PrivateNotes      *string      `csv:"private_notes" validate:"omitempty,max=5000"`
 	LeadDetails       string       `csv:"lead_details" validate:"omitempty,max=5000"`
 	MatterDescription *string      `csv:"matter_description" validate:"omitempty,max=5000"`
 	ReferredBy        *string      `csv:"referred_by" validate:"omitempty,max=100"`
 	SourceID          *int64       `csv:"source_id" validate:"omitempty,gt=0" lookup:"referralSources" name:"source"`
 	PracticeAreaID    *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
+	SubPracticeID     *int64       `csv:"sub_practice_area_id" validate:"omitempty,gt=0" lookup:"subPracticeAreas" name:"sub_practice_area"`
 	PotentialValue    *float64     `csv:"potential_value" validate:"omitempty,gte=0"`
 	AssignedTo        []string     `csv:"assigned_to" validate:"omitempty,dive,email" member:"true"`
 	Tags              []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	DateAdded         *models.Date `csv:"date_added"`
+	IncidentDate      *models.Date `csv:"incident_date" validate:"required_with=MotorVehicle HurtAtWork"`
+	MotorVehicle      bool         `csv:"motor_vehicle"`
+	HurtAtWork        bool         `csv:"hurt_at_work"`
+	PersonCols
 	AddressCols
+	SocialCols
 	Audit
 	Custom map[string]string `csv:"cf.*"`
 }
@@ -144,10 +158,12 @@ type MatterRow struct {
 	ContingencyRate *float64     `csv:"contingency_rate" validate:"omitempty,gte=0,lte=99.99"`
 	FeeAmount       *float64     `csv:"fee_amount" validate:"omitempty,gte=0"`
 	PracticeAreaID  *int64       `csv:"practice_area_id" validate:"omitempty,gt=0" lookup:"practiceAreas" name:"practice_area"`
+	SubPracticeID   *int64       `csv:"sub_practice_area_id" validate:"omitempty,gt=0" lookup:"subPracticeAreas" name:"sub_practice_area"`
 	MatterStageID   *int64       `csv:"matter_stage_id" validate:"omitempty,gt=0" lookup:"matterStages" name:"matter_stage"`
 	OfficeID        *int64       `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	DateOpened      *models.Date `csv:"date_opened"`
 	DateClosed      *models.Date `csv:"date_closed"`
+	IncidentDate    *models.Date `csv:"incident_date"`
 	Tags            []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit
 	Custom map[string]string `csv:"cf.*"`
@@ -212,6 +228,9 @@ type EventRow struct {
 	OfficeID    *int64    `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
 	StaffAttend []string  `csv:"staff_attend" validate:"omitempty,dive,email" member:"true"`
 	Private     bool      `csv:"private"`
+	AllDay      bool      `csv:"all_day"`
+	Repeat      *string   `csv:"repeat" validate:"omitempty,oneof=daily weekly monthly yearly"`
+	RepeatNum   *int64    `csv:"repeat_num" validate:"required_with=Repeat,omitempty,gt=0,lte=365"`
 	Reminders   []string  `csv:"reminders" validate:"omitempty,dive,reminder"`
 	Tags        []string  `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit

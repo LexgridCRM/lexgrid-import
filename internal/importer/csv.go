@@ -54,6 +54,22 @@ var validate = func() *validator.Validate {
 	}); err != nil {
 		panic(err)
 	}
+	v.RegisterStructValidation(func(sl validator.StructLevel) {
+		row := sl.Current().Interface().(LeadRow)
+		if row.LeadType != "company" {
+			return
+		}
+		p := reflect.ValueOf(row.PersonCols)
+		for i := range p.NumField() {
+			if !p.Field(i).IsZero() {
+				f := p.Type().Field(i)
+				sl.ReportError(p.Field(i).Interface(), f.Tag.Get("csv"), f.Name, "excluded_if", "LeadType company")
+			}
+		}
+		if row.PrivateNotes != nil && utf8.RuneCountInString(*row.PrivateNotes) > 2000 {
+			sl.ReportError(*row.PrivateNotes, "private_notes", "PrivateNotes", "max", "2000")
+		}
+	}, LeadRow{})
 	if err := v.RegisterValidation("subtask", func(fl validator.FieldLevel) bool {
 		text, _ := splitSubtask(fl.Field().String())
 		return text != "" && utf8.RuneCountInString(text) <= 300
@@ -238,8 +254,10 @@ func reason(row reflect.Type, fe validator.FieldError) string {
 		return fe.Tag()
 	}
 	words := strings.Fields(fe.Param())
-	if f, ok := row.FieldByName(words[0]); ok && f.Tag.Get("csv") != "" {
-		words[0] = f.Tag.Get("csv")
+	for i, w := range words {
+		if f, ok := row.FieldByName(w); ok && f.Tag.Get("csv") != "" {
+			words[i] = f.Tag.Get("csv")
+		}
 	}
 	return fe.Tag() + "=" + strings.Join(words, " ")
 }

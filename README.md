@@ -34,7 +34,7 @@ notes.csv            18400 rows, 18399 valid
 
 There is no importer per app. LexGrid has one set of CSV templates, and the old data is converted into them.
 
-1. **Set things up in LexGrid first.** Members, practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them. Anything missing except practice areas can be added in LexGrid's settings or through the API (`POST /v1/meta-fields/{type}`, `POST /v1/meta-fields/office`, `POST /v1/custom-fields`, `POST /v1/members/invites`). An invited member has a user id only after they accept, so download `metadata.json` after they've joined. LexGrid title-cases names, drops emoji and keeps names unique regardless of case, so if your data says `litigation` and LexGrid has `Litigation`, use LexGrid's. Creating it again returns `409` with the existing id. Practice areas are Personal Injury, Immigration and `Other`: map other case types to `Other` and keep the old name as a tag.
+1. **Set things up in LexGrid first.** Members, practice areas, sub practice areas, matter stages, offices, contact groups, event types, referral sources, industries and custom fields must exist before the import. The import never creates them. Anything missing except practice areas can be added in LexGrid's settings or through the API (`POST /v1/meta-fields/{type}` takes a list of up to 100 of one type, all or nothing; `POST /v1/meta-fields/office`, `POST /v1/custom-fields`, `POST /v1/members/invites`). An invited member has a user id only after they accept, so download `metadata.json` after they've joined. LexGrid title-cases names, drops emoji and keeps names unique regardless of case, so if your data says `litigation` and LexGrid has `Litigation`, use LexGrid's. Creating it again returns `409` with the existing id. Practice areas are Personal Injury, Immigration and `Other`. A firm's own case types are sub practice areas under one of them (`POST /v1/meta-fields/sub-practice-area` with `name` and `practiceAreaID`), like `Divorce` under `Other`.
 2. **Download `metadata.json`** from LexGrid. It lists the ids of everything from step 1, and the members' emails.
 3. **Fill the templates.** You, your IT team or an AI assistant convert the old export into the CSV templates, using the ids and emails from `metadata.json`.
 4. **Check the files** with `lexgrid-import validate`, and fix what it reports.
@@ -144,7 +144,7 @@ One CSV per entity. Any file can be left out. Only these names are accepted:
 | `events.csv` | Calendar events |
 | `notes.csv` | Notes. Call logs, texts and status updates from the old system can go here too. |
 
-Every column, with its type and rules, is in [COLUMNS.md](skills/lexgrid-import/COLUMNS.md). A complete working set is in [example/](example).
+Every column, with its type and rules, is in [COLUMNS.md](skills/lexgrid-import/COLUMNS.md). A complete working set is in [example/](example); its files list every column, filled or not.
 
 Not imported yet: documents, emails, billing (invoices, expenses, time entries, trust), and messages.
 
@@ -156,7 +156,7 @@ Not imported yet: documents, emails, billing (invoices, expenses, time entries, 
 - **Members are given by email** in `created_by`, `assigned_to`, `completed_by`, `staff_attend` and `member`. The email must belong to a member in `metadata.json`. Suspended members are fine. For someone who isn't a member, leave the column blank and tag the row `author:<Name>` (who wrote it) or `staff:<Name>` (staff and assignees).
 - **Every template has `tags`**, a `|`-separated list of up to 50 characters each.
 - **Subtasks and reminders:** `tasks.csv` `subtasks` is the checklist, with `[x] ` in front of done items: `Call precinct|[x] Pay fee`. Tasks and events have `reminders`: `email` or `popup`, a space, then a timestamp, like `email 2024-03-31T09:00:00-05:00`.
-- **Lookups are given by id** from `metadata.json`: `practice_area_id`, `matter_stage_id`, `stage_id`, `office_id`, `source_id`, `industry_id`, `group_ids` and `event_type_id`.
+- **Lookups are given by id** from `metadata.json`: `practice_area_id`, `sub_practice_area_id` (it fills in a blank `practice_area_id` and must belong to a given one), `matter_stage_id`, `stage_id`, `office_id`, `source_id`, `industry_id`, `group_ids` and `event_type_id`.
 - **Dates:**
   - `date` columns (`date_of_birth`, `date_opened`, `due_date`…) take `2024-03-01`.
   - `timestamp` columns (`created_at`, `start_time`, `completed_at`…) take RFC 3339 with an offset, like `2024-03-01T09:00:00-05:00`.
@@ -201,6 +201,7 @@ Firm-specific fields go in a column named `cf.<key>`, like `cf.court`. Companies
 - **`members`:** `email`, `userID` and `name` of every member.
 - **Lookups**, each a list of objects with an `id`:
   - `offices`, `practiceAreas`, `referenceSources`, `industries`, `eventTypes` and `contactGroups` use `name`;
+  - `subPracticeAreas` use `name` and `practiceAreaID`;
   - `matterStages` uses `stage`.
 - **`customFields`:** `entity`, `key`, `label`, `type`, and `options` for dropdowns and checkboxes.
 

@@ -31,6 +31,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 - `a|b`: either rule, so `ssn|ein` takes `123-45-6789` or `12-3456789`.
 - `required_if=col value`: required when `col` has that value.
 - `required_without=col`: required when `col` is blank.
+- `required_with=a b`: required when any of those columns is set (a bool counts when it's `true`).
+- `excluded_unless=col value`: must be blank unless `col` has that value.
+- `excluded_if=col value`: must be blank when `col` has that value.
 - `excluded_with=col`: must be blank when `col` is set.
 - `gtefield=col`: must not be before `col`.
 - `each …`: the rule applies to every item of the list.
@@ -81,20 +84,28 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `middle_name` | text |  | `max=50` |  |
 | `last_name` | text | yes | `max=50` |  |
 | `phone` | text |  | `e164` |  |
-| `home_phone` | text |  | `e164` |  |
-| `work_phone` | text |  | `e164` |  |
 | `fax` | text |  | `e164` |  |
-| `other_phones` | list of text |  | `max=10, each phone_label` |  |
 | `email` | text |  | `email` |  |
-| `work_email` | text |  | `email` |  |
 | `website` | text |  | `url, max=255` |  |
-| `sex` | text |  | `oneof=male female other` |  |
-| `date_of_birth` | date |  |  |  |
-| `job_title` | text |  | `max=100` |  |
 | `company_name` | text |  | `max=100` |  |
 | `preferred_contact_method` | text |  | `oneof=email phone text` |  |
 | `language` | list of text |  | `each max=50` |  |
 | `private_notes` | text |  | `max=5000` |  |
+| `industry_id` | integer |  | `gt=0` | metadata.json industries id |
+| `budget` | integer |  |  |  |
+| `last_contact_date` | date |  |  |  |
+| `next_follow_up_date` | date |  |  |  |
+| `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
+| `group_ids` | list of integer |  | `each gt=0` | metadata.json contactGroups id |
+| `tags` | list of text |  | `each max=50` |  |
+| `aliases` | list of text |  | `each max=100` |  |
+| `home_phone` | text |  | `e164` |  |
+| `work_phone` | text |  | `e164` |  |
+| `other_phones` | list of text |  | `max=10, each phone_label` |  |
+| `work_email` | text |  | `email` |  |
+| `sex` | text |  | `oneof=male female other` |  |
+| `date_of_birth` | date |  |  |  |
+| `job_title` | text |  | `max=100` |  |
 | `spouse_name` | text |  | `max=100` |  |
 | `next_of_kin` | text |  | `max=100` |  |
 | `business_ein` | text |  | `ein` |  |
@@ -107,14 +118,6 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `passport_number` | text |  | `max=9, alphanum` |  |
 | `drivers_license` | text |  | `max=15, alphanum` |  |
 | `tax_id` | text |  | `ssn\|ein` |  |
-| `industry_id` | integer |  | `gt=0` | metadata.json industries id |
-| `budget` | integer |  |  |  |
-| `last_contact_date` | date |  |  |  |
-| `next_follow_up_date` | date |  |  |  |
-| `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
-| `group_ids` | list of integer |  | `each gt=0` | metadata.json contactGroups id |
-| `tags` | list of text |  | `each max=50` |  |
-| `aliases` | list of text |  | `each max=100` |  |
 | `address` | text |  | `max=200` |  |
 | `address2` | text |  | `max=200` |  |
 | `city` | text |  | `max=50` |  |
@@ -144,16 +147,43 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `company_name` | text |  | `required_if=lead_type company, max=100` |  |
 | `status` | text | yes | `oneof=new contacted qualified converted closed` |  |
 | `phone` | text |  | `e164` |  |
+| `secondary_phone` | text |  | `excluded_unless=lead_type company, e164` |  |
+| `fax` | text |  | `e164` |  |
 | `email` | text |  | `email` |  |
+| `website` | text |  | `url, max=255` |  |
+| `private_notes` | text |  | `max=5000` |  |
 | `lead_details` | text |  | `max=5000` |  |
 | `matter_description` | text |  | `max=5000` |  |
 | `referred_by` | text |  | `max=100` |  |
 | `source_id` | integer |  | `gt=0` | metadata.json referenceSources id |
 | `practice_area_id` | integer |  | `gt=0` | metadata.json practiceAreas id |
+| `sub_practice_area_id` | integer |  | `gt=0` | metadata.json subPracticeAreas id |
 | `potential_value` | number |  | `gte=0` |  |
 | `assigned_to` | list of text |  | `each email` | member email |
 | `tags` | list of text |  | `each max=50` |  |
 | `date_added` | date |  |  |  |
+| `incident_date` | date |  | `required_with=motor_vehicle hurt_at_work` |  |
+| `motor_vehicle` | bool |  |  |  |
+| `hurt_at_work` | bool |  |  |  |
+| `home_phone` | text |  | `e164` |  |
+| `work_phone` | text |  | `e164` |  |
+| `other_phones` | list of text |  | `max=10, each phone_label` |  |
+| `work_email` | text |  | `email` |  |
+| `sex` | text |  | `oneof=male female other` |  |
+| `date_of_birth` | date |  |  |  |
+| `job_title` | text |  | `max=100` |  |
+| `spouse_name` | text |  | `max=100` |  |
+| `next_of_kin` | text |  | `max=100` |  |
+| `business_ein` | text |  | `ein` |  |
+| `business_type` | text |  | `max=200` |  |
+| `ssn` | text |  | `ssn` |  |
+| `emergency_contact_name` | text |  | `max=100` |  |
+| `emergency_contact_phone` | text |  | `e164` |  |
+| `emergency_contact_relationship` | text |  | `max=50` |  |
+| `time_zone` | text |  | `max=50` |  |
+| `passport_number` | text |  | `max=9, alphanum` |  |
+| `drivers_license` | text |  | `max=15, alphanum` |  |
+| `tax_id` | text |  | `ssn\|ein` |  |
 | `address` | text |  | `max=200` |  |
 | `address2` | text |  | `max=200` |  |
 | `city` | text |  | `max=50` |  |
@@ -162,6 +192,10 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `county` | text |  | `max=50` |  |
 | `country` | text |  | `iso3166_1_alpha2` |  |
 | `address_type` | text |  | `oneof=home work mailing billing` |  |
+| `linkedin_url` | text |  | `url, max=255` |  |
+| `facebook_url` | text |  | `url, max=255` |  |
+| `instagram_url` | text |  | `url, max=255` |  |
+| `x_url` | text |  | `url, max=255` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
 | `updated_at` | timestamp |  |  |  |
@@ -179,10 +213,12 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `contingency_rate` | number |  | `gte=0, lte=99.99` |  |
 | `fee_amount` | number |  | `gte=0` |  |
 | `practice_area_id` | integer |  | `gt=0` | metadata.json practiceAreas id |
+| `sub_practice_area_id` | integer |  | `gt=0` | metadata.json subPracticeAreas id |
 | `matter_stage_id` | integer |  | `gt=0` | metadata.json matterStages id |
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
 | `date_opened` | date |  |  |  |
 | `date_closed` | date |  |  |  |
+| `incident_date` | date |  |  |  |
 | `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
 | `created_at` | timestamp |  |  |  |
@@ -261,6 +297,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
 | `staff_attend` | list of text |  | `each email` | member email |
 | `private` | bool |  |  |  |
+| `all_day` | bool |  |  |  |
+| `repeat` | text |  | `oneof=daily weekly monthly yearly` |  |
+| `repeat_num` | integer |  | `required_with=repeat, gt=0, lte=365` |  |
 | `reminders` | list of text |  | `each reminder` |  |
 | `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |

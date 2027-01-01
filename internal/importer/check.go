@@ -7,7 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
+
+	"github.com/LexgridCRM/lexgrid-import/internal/models"
 )
 
 type Dataset map[string][]Record
@@ -118,6 +119,12 @@ func Check(ds Dataset, md *Metadata) []Issue {
 					}
 				}
 			}
+			if sub := v.FieldByName("SubPracticeID"); sub.IsValid() && !sub.IsNil() {
+				area, known := ix.subAreas[sub.Elem().Int()]
+				if pa := v.FieldByName("PracticeAreaID"); known && !pa.IsNil() && pa.Elem().Int() != area {
+					add("sub_practice_area_id", fmt.Sprintf("belongs to practice area %d, not %d", area, pa.Elem().Int()))
+				}
+			}
 			if col, reason := rowRule(v); reason != "" {
 				add(col, reason)
 			}
@@ -190,8 +197,8 @@ func checkCustom(cf CustomField, raw string) string {
 			return "not true or false"
 		}
 	case "date":
-		if _, err := time.Parse(time.RFC3339, raw); err != nil {
-			return "not an RFC3339 timestamp with offset"
+		if _, err := models.ParseDate(raw); err != nil {
+			return "not a date (YYYY-MM-DD) or an RFC3339 timestamp with offset"
 		}
 	case "dropdown":
 		if !slices.Contains(cf.Options, raw) {

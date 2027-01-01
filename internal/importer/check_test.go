@@ -84,3 +84,59 @@ func TestReadMetadataVersion(t *testing.T) {
 		t.Fatal("want version error")
 	}
 }
+
+func TestCustomDateTakesPlainDate(t *testing.T) {
+	data := writeFiles(t, map[string]string{
+		"matters.csv": "ref,title,billing_method,cf.accident\n" +
+			"m1,A v B,unknown,2024-03-01\n" +
+			"m2,C v D,unknown,2024-03-01T09:00:00-05:00\n" +
+			"m3,E v F,unknown,03/01/2024\n",
+	})
+	meta := writeFiles(t, map[string]string{
+		MetadataFile: `{"templateVersion":"1","teamID":5,"customFields":[{"entity":"matter","key":"accident","type":"date"}]}`,
+	})
+	md, err := ReadMetadata(meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ds, issues := Load(data)
+	if len(issues) != 0 {
+		t.Fatalf("parse issues: %+v", issues)
+	}
+	issues = Check(ds, md)
+	if len(issues) != 1 || issues[0].Row != 4 || issues[0].Column != "cf.accident" {
+		t.Fatalf("want only m3 flagged, got %+v", issues)
+	}
+}
+
+func TestSubPracticeAreaMustMatch(t *testing.T) {
+	data := writeFiles(t, map[string]string{
+		"matters.csv": "ref,title,billing_method,practice_area_id,sub_practice_area_id\n" +
+			"m1,A v B,unknown,1,12\n" +
+			"m2,C v D,unknown,,12\n" +
+			"m3,E v F,unknown,2,12\n" +
+			"m4,G v H,unknown,1,99\n",
+	})
+	meta := writeFiles(t, map[string]string{
+		MetadataFile: `{"templateVersion":"1","teamID":5,"practiceAreas":[{"id":1},{"id":2}],
+			"subPracticeAreas":[{"id":12,"practiceAreaID":1}]}`,
+	})
+	md, err := ReadMetadata(meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ds, issues := Load(data)
+	if len(issues) != 0 {
+		t.Fatalf("parse issues: %+v", issues)
+	}
+	want := map[int]bool{4: true, 5: true}
+	for _, is := range Check(ds, md) {
+		if !want[is.Row] || is.Column != "sub_practice_area_id" {
+			t.Fatalf("unexpected issue %+v", is)
+		}
+		delete(want, is.Row)
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing issues for rows %v", want)
+	}
+}

@@ -45,6 +45,9 @@ func (md *Metadata) lookupIDs() map[string][]int64 {
 	for _, x := range md.PracticeAreas {
 		out["practiceAreas"] = append(out["practiceAreas"], x.ID)
 	}
+	for _, x := range md.SubPracticeAreas {
+		out["subPracticeAreas"] = append(out["subPracticeAreas"], x.ID)
+	}
 	for _, x := range md.MatterStages {
 		out["matterStages"] = append(out["matterStages"], x.ID)
 	}
@@ -82,16 +85,21 @@ func ReadMetadata(dir string) (*Metadata, error) {
 }
 
 type index struct {
-	members map[string]string
-	lookups map[string]map[int64]bool
-	custom  map[string]map[string]CustomField
+	members  map[string]string
+	lookups  map[string]map[int64]bool
+	custom   map[string]map[string]CustomField
+	subAreas map[int64]int64
 }
 
 func (md *Metadata) index() index {
 	ix := index{
-		members: make(map[string]string, len(md.Members)),
-		lookups: make(map[string]map[int64]bool),
-		custom:  make(map[string]map[string]CustomField),
+		members:  make(map[string]string, len(md.Members)),
+		lookups:  make(map[string]map[int64]bool),
+		custom:   make(map[string]map[string]CustomField),
+		subAreas: make(map[int64]int64, len(md.SubPracticeAreas)),
+	}
+	for _, x := range md.SubPracticeAreas {
+		ix.subAreas[x.ID] = x.PracticeAreaID
 	}
 	for _, m := range md.Members {
 		ix.members[strings.ToLower(strings.TrimSpace(m.Email))] = m.UserID

@@ -37,12 +37,18 @@ type Lookup struct {
 	ID int64 `json:"id"`
 }
 
+type SubPracticeArea struct {
+	ID             int64 `json:"id"`
+	PracticeAreaID int64 `json:"practiceAreaID"`
+}
+
 type MetaStruct struct {
-	Offices          []Lookup `json:"offices"`
-	PracticeAreas    []Lookup `json:"practiceAreas"`
-	MatterStages     []Lookup `json:"matterStages"`
-	ReferenceSources []Lookup `json:"referenceSources"`
-	Industries       []Lookup `json:"industries"`
-	EventTypes       []Lookup `json:"eventTypes"`
-	ContactGroups    []Lookup `json:"contactGroups"`
+	Offices          []Lookup          `json:"offices"`
+	PracticeAreas    []Lookup          `json:"practiceAreas"`
+	SubPracticeAreas []SubPracticeArea `json:"subPracticeAreas"`
+	MatterStages     []Lookup          `json:"matterStages"`
+	ReferenceSources []Lookup          `json:"referenceSources"`
+	Industries       []Lookup          `json:"industries"`
+	EventTypes       []Lookup          `json:"eventTypes"`
+	ContactGroups    []Lookup          `json:"contactGroups"`
 }

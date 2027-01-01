@@ -27,7 +27,7 @@ You need three things. Check for each one and ask the user for anything missing:
 2. **Make an output folder** apart from the export: `lexgrid-import template ./lexgrid-out`. Put `metadata.json` in it, or pass `-meta` later.
 3. **Decide the mappings, and confirm them with the user.** These need the firm's judgment:
    - old staff names or users → member emails in `metadata.json` `members`;
-   - old case types or practice areas → `practiceAreas` ids;
+   - old case types or practice areas → `practiceAreas` and `subPracticeAreas` ids;
    - old stages or statuses → `matterStages` ids;
    - old offices, referral sources, contact groups, event types and industries → their ids;
    - old custom fields → `cf.<key>` columns, from `customFields`;
@@ -50,32 +50,35 @@ You need three things. Check for each one and ask the user for anything missing:
 
 ## Missing lookups
 
-The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup. People who won't become members and practice areas are the exceptions, see below.
+The import never creates members or lookups, so a value the export uses has to exist in LexGrid before upload. Don't work around a missing one: never put it in `tags`, a note, or a different lookup. People who won't become members and the global practice areas are the exceptions, see below.
 
 1. **Match names loosely first.** Compare without case, extra spaces, punctuation or emoji. If `metadata.json` has the stage `Litigation` and the export says `litigation` or `LITIGATION `, use LexGrid's `Litigation` id. LexGrid keeps names unique regardless of case, so creating it again fails anyway.
 
    Then check for collisions: two different values in the old system that become the same name, like `Dropped` and `🗑️ Dropped`. LexGrid strips emoji before it checks names, so both can't exist as they are: on purpose, they're one name in LexGrid. They were separate in the old system, so don't merge them quietly. Show them to the user and ask whether to merge them or rename one.
 2. **List what's really missing** and what you'd create for each, and wait for the user's OK. Creating lookups changes the firm's setup.
-3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid drops emoji and title-cases the name (`🔥 pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A name that's only emoji is rejected. A `409` means the name already exists: its `id` and `name` are in `details`, so use that id instead of creating another.
+3. **Create them,** in LexGrid's settings or through the API if the user gave you a key. The key needs the `meta-fields` write scope, and the `custom-fields` write scope for custom fields. LexGrid drops emoji and title-cases the name (`🔥 pre-suit review` is saved as `Pre-Suit Review`, and all-caps words like `PIP` stay). A name that's only emoji is rejected.
+
+   Meta fields are created in batches: the body is a list of up to 100 items of one type, so all the missing stages go in one call, all the missing event types in the next, and so on. It's all or nothing. If one item fails, nothing in that call is saved, and the error names the item by its position from 0: `fields` keys like `[2].stage`, or `details.index`. A `409` means that item's name already exists: `details` has its `id` and `name`, so drop the item, use that id, and send the rest again. A `400` for two items with the same name means they differ only in case or emoji; keep one.
 
    | Missing | Request | Body |
    |---|---|---|
-   | Matter stage | `POST /v1/meta-fields/matter-stage` | `{"stage": "Litigation"}`, at most 60 characters |
-   | Event type | `POST /v1/meta-fields/event-type` | `{"name": "Deposition", "color": "#DC2626"}` |
-   | Industry | `POST /v1/meta-fields/industry` | `{"name": "Construction"}` |
-   | Referral source | `POST /v1/meta-fields/refer-source` | `{"name": "Doctor referral"}` |
-   | Contact group | `POST /v1/meta-fields/contact-group` | `{"name": "Medical providers", "description": "Doctors and clinics", "color": "#4F46E5"}`. The name is at most 30 characters, and the description is required. |
-   | Office | `POST /v1/meta-fields/office` | `name`, `address`, `city`, `state`, `zipcode` and `country` are required; `phone` (E.164) is optional. Ask the user for the real details and never make them up. |
+   | Matter stage | `POST /v1/meta-fields/matter-stage` | `[{"stage": "Litigation"}, {"stage": "Settlement"}]`, each at most 60 characters |
+   | Event type | `POST /v1/meta-fields/event-type` | `[{"name": "Deposition", "color": "#DC2626"}]` |
+   | Industry | `POST /v1/meta-fields/industry` | `[{"name": "Construction"}]` |
+   | Referral source | `POST /v1/meta-fields/refer-source` | `[{"name": "Doctor referral"}]` |
+   | Contact group | `POST /v1/meta-fields/contact-group` | `[{"name": "Medical providers", "description": "Doctors and clinics", "color": "#4F46E5"}]`. Each name is at most 30 characters, and the description is required. |
+   | Sub practice area | `POST /v1/meta-fields/sub-practice-area` | `[{"name": "Dog Bite", "practiceAreaID": 1}]`, with the id from `practiceAreas` |
+   | Office | `POST /v1/meta-fields/office`, one per call | `name`, `address`, `city`, `state`, `zipcode` and `country` are required; `phone` (E.164) is optional. Ask the user for the real details and never make them up. |
    | Custom field | `POST /v1/custom-fields` | `{"entityType": "matter", "label": "Collision type", "fieldType": "dropdown", "value": ["Rear-end", "T-bone"]}`. `value` holds the options for `dropdown` and `checkbox`. `key` is optional: send a camelCase one like `collisionType`, or leave it out and LexGrid builds it from the label (`Girlfriend's Address` becomes `girlfriendsAddress`). Any other key is a `400`. Leads have custom fields too (`entityType: "lead"`, `cf.*` columns on `leads.csv`). |
 
-   Full request and response details are in the docs: [meta fields](https://docs.lexgrid.io/api-reference/meta-fields/create-a-meta-field.md), [offices](https://docs.lexgrid.io/api-reference/meta-fields/create-an-office.md) and [custom fields](https://docs.lexgrid.io/api-reference/custom-fields/create-a-custom-field.md).
+   Full request and response details are in the docs: [meta fields](https://docs.lexgrid.io/api-reference/meta-fields/create-meta-fields.md), [offices](https://docs.lexgrid.io/api-reference/meta-fields/create-an-office.md) and [custom fields](https://docs.lexgrid.io/api-reference/custom-fields/create-a-custom-field.md).
 4. **Download `metadata.json` again** (`GET /v1/import/metadata`), take the new ids and `cf.` keys from it, and rerun `validate`. Don't guess an id or key from the create response.
 
 Two kinds need more than a create call:
 
 - **Members:** ask the user which old staff are still at the firm. With their OK, invite them with `POST /v1/members/invites` (`members` write scope, and the key's owner must be an owner or admin): `[{"email": "jane@firm.com", "role": 3}]`, with a role id from `GET /v1/roles`. An invite only gets a user id when the person accepts it, so the order is: invite, wait until they've joined, download `metadata.json` again, then import. Records belonging to someone who hasn't joined come in without them.
   - For anyone who won't be a member (staff who left, or who haven't joined yet), leave the member column blank and add a tag instead: `author:<Name>` on records they wrote (`created_by`), `staff:<Name>` for staff on matters and leads (`matter_staff`, `assigned_to`) and for task assignees. Tags are at most 50 characters. Every record type has a `tags` column.
-- **Practice areas:** LexGrid covers Personal Injury and Immigration, plus a global `Other`. Map other case types (divorce, landlord/tenant and so on) to `Other`, and keep the old name as a tag, like `Divorce`, so the firm can find those cases. Leave `practice_area_id` blank when the case type is unknown. Tell the user that `Other` matters get no statute of limitations or insurance deadlines, because LexGrid has no rules for them.
+- **Practice areas:** LexGrid covers Personal Injury and Immigration, plus a global `Other`. The firm's own case types become sub practice areas under one of them: slip and fall or dog bite under Personal Injury, divorce or landlord/tenant under `Other`. List the ones the export needs and have the user create them (`POST /v1/meta-fields/sub-practice-area` with `name` and `practiceAreaID`), then download `metadata.json` again and put the id in `sub_practice_area_id`. `practice_area_id` can stay blank, since the sub practice area fills it in; a different one is an issue. Leave both blank when the case type is unknown. Tell the user that `Other` matters get no statute of limitations or insurance deadlines, because LexGrid has no rules for them.
 
 ## Conversion rules
 
@@ -95,7 +98,7 @@ Two kinds need more than a create call:
 **Values**
 
 - Dates: `date` columns take `2024-03-01`. `timestamp` columns take RFC 3339 with an offset, like `2024-03-01T09:00:00-05:00`. Use a real time zone library, so daylight saving time gives the right offset.
-- Custom fields of type `date` need a full timestamp too.
+- Custom fields of type `date` take a plain date like `2024-03-01` (stored as midnight in the firm's time zone) or a full timestamp.
 - Phones must be E.164. Turn US 10-digit numbers into `+1XXXXXXXXXX`. A contact's extra numbers go in `other_phones`, up to 10, each as the number, a space and a label: `(718) 555-0100 - mother` becomes `+17185550100 Mother`. If there's no usable number, leave the phone blank, keep the original text in `private_notes` (in a note, for a lead), and count it.
 - Never put in placeholder phones, emails, names or dates. Blank is always better than fake. The one estimated value allowed is the close date in [No column for it](#no-column-for-it).
 - `billing_method` is required. When the old system has no billing method for a case, use `unknown`. Don't guess `hourly` or `contingency`.
@@ -111,11 +114,12 @@ Two kinds need more than a create call:
 Put these in the same place every time:
 
 - **A matter that's closed with no close date:** `date_closed` is how LexGrid knows a matter is closed. Use the matter's last activity date in the export (its latest note, task, event or stage change), and add the tag `closed-date-estimated`. Ask the user first.
-- **All-day events:** `start_time` at `00:00:00` on the first day and `end_time` at `23:59:59` on the last, in the firm's time zone.
+- **Recurring events:** one row per occurrence in `events.csv`. `repeat` and `repeat_num` (`weekly`, `10`) only label the series, the way LexGrid stores them; the import doesn't create the other occurrences.
+- **All-day events:** `all_day` is `true`, `start_time` is on the first day and `end_time` on the last day (not the day after, the way Google Calendar exports do). LexGrid sets the times to 00:00 and 23:59:59 in the firm's time zone.
 - **Archived or inactive records:** ask the user whether to import them. Archived records that do come over get the tag `archived`. Every template has a `tags` column, tasks, events and notes included.
 - **SOL dates and insurance details** (carrier, claim number, adjuster): matter custom fields. LexGrid's SOL and insurance features can't be filled by the import, so tell the user to set them up in LexGrid afterwards.
-- **A lead's address:** `leads.csv` has the same address columns as contacts and companies.
-- **A lead's office, a license state, or any other field with no column:** a custom field on that entity, created as in [Missing lookups](#missing-lookups). Ask the user first.
+- **A lead's personal details:** a contact lead in `leads.csv` takes the same personal columns as `contacts.csv` (SSN, date of birth, extra phones, emergency contact, IDs), plus address and social columns. A company lead takes `secondary_phone`, `fax`, `website` and `private_notes` (at most 2000 characters) but no personal columns. Intake answers go in `incident_date`, `motor_vehicle` and `hurt_at_work`; `incident_date` is required when either is `true`.
+- **A lead's office, a license state, or any other field with no column:** every field LexGrid stores has a column (`lexgrid-import template` writes them all), so check COLUMNS.md first. For the rest, use a custom field on that entity, created as in [Missing lookups](#missing-lookups). Ask the user first.
 - **Anything else:** ask the user, and list it in your report.
 
 **Not imported:** documents, emails, billing (invoices, expenses, time entries, trust) and messages. Tell the user these have to be moved another way.

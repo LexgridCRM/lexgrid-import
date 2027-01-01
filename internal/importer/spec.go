@@ -65,8 +65,10 @@ func (e Entity) Spec() []ColumnSpec {
 				name, param, ok := strings.Cut(r, "=")
 				if ok {
 					words := strings.Fields(param)
-					if f, found := e.row.FieldByName(words[0]); found && f.Tag.Get("csv") != "" {
-						words[0] = f.Tag.Get("csv")
+					for i, w := range words {
+						if f, found := e.row.FieldByName(w); found && f.Tag.Get("csv") != "" {
+							words[i] = f.Tag.Get("csv")
+						}
 					}
 					r = name + "=" + strings.Join(words, " ")
 				}
@@ -124,6 +126,9 @@ const columnsGuide = `Each file's first row is the header. Column order doesn't 
 - ` + "`a|b`" + `: either rule, so ` + "`ssn|ein`" + ` takes ` + "`123-45-6789`" + ` or ` + "`12-3456789`" + `.
 - ` + "`required_if=col value`" + `: required when ` + "`col`" + ` has that value.
 - ` + "`required_without=col`" + `: required when ` + "`col`" + ` is blank.
+- ` + "`required_with=a b`" + `: required when any of those columns is set (a bool counts when it's ` + "`true`" + `).
+- ` + "`excluded_unless=col value`" + `: must be blank unless ` + "`col`" + ` has that value.
+- ` + "`excluded_if=col value`" + `: must be blank when ` + "`col`" + ` has that value.
 - ` + "`excluded_with=col`" + `: must be blank when ` + "`col`" + ` is set.
 - ` + "`gtefield=col`" + `: must not be before ` + "`col`" + `.
 - ` + "`each …`" + `: the rule applies to every item of the list.
