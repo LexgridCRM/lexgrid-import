@@ -28,7 +28,7 @@ You need three things. Check for each one and ask the user for anything missing:
 3. **Decide the mappings, and confirm them with the user.** These need the firm's judgment:
    - old staff names or users → member emails in `metadata.json` `members`;
    - old case types or practice areas → `practiceAreas` and `subPracticeAreas` ids;
-   - old stages or statuses → `matterStages` ids;
+   - old stages → `matterStages` ids. Whether a matter is open, pending, closed or archived goes in matters.csv `status`, not in a stage;
    - old offices, referral sources, contact groups, event types and industries → their ids;
    - old custom fields → `cf.<key>` columns, from `customFields`;
    - the firm's time zone, for old timestamps that have no offset.
@@ -113,10 +113,10 @@ Two kinds need more than a create call:
 
 Put these in the same place every time:
 
-- **A matter that's closed with no close date:** `date_closed` is how LexGrid knows a matter is closed. Use the matter's last activity date in the export (its latest note, task, event or stage change), and add the tag `closed-date-estimated`. Ask the user first.
+- **A matter that's closed with no close date:** `status` `closed` requires a `date_closed`, and a `date_closed` with a blank `status` also means closed. Use the matter's last activity date in the export (its latest note, task, event or stage change), and add the tag `closed-date-estimated`. Ask the user first.
 - **Recurring events:** one row per occurrence in `events.csv`. `repeat` and `repeat_num` (`weekly`, `10`) only label the series, the way LexGrid stores them; the import doesn't create the other occurrences.
 - **All-day events:** `all_day` is `true`, `start_time` is on the first day and `end_time` on the last day (not the day after, the way Google Calendar exports do). LexGrid sets the times to 00:00 and 23:59:59 in the firm's time zone.
-- **Archived or inactive records:** ask the user whether to import them. Archived records that do come over get the tag `archived`. Every template has a `tags` column, tasks, events and notes included.
+- **Archived or inactive records:** ask the user whether to import them. An archived matter that comes over gets `status` `archived`, with its `date_closed` if it has one. Other archived records get the tag `archived`. Every template has a `tags` column, tasks, events and notes included.
 - **SOL dates and insurance details** (carrier, claim number, adjuster): matter custom fields. LexGrid's SOL and insurance features can't be filled by the import, so tell the user to set them up in LexGrid afterwards.
 - **A lead's personal details:** a contact lead in `leads.csv` takes the same personal columns as `contacts.csv` (SSN, date of birth, extra phones, emergency contact, IDs, `language`, `aliases`, `preferred_contact_method`), plus address and social columns. They move to the contact when the lead is onboarded. A company lead takes `secondary_phone`, `fax`, `website` and `private_notes` (at most 2000 characters) but no personal columns. Intake answers go in `incident_date`, `motor_vehicle` and `hurt_at_work`; `incident_date` is required when either is `true`.
 - **A lead's office, a license state, or any other field with no column:** every field LexGrid stores has a column (`lexgrid-import template` writes them all), so check COLUMNS.md first. For the rest, use a custom field on that entity, created as in [Missing lookups](#missing-lookups). Ask the user first.
