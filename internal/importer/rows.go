@@ -161,8 +161,9 @@ type MatterRow struct {
 	SubPracticeID   *int64       `csv:"sub_practice_area_id" validate:"omitempty,gt=0" lookup:"subPracticeAreas" name:"sub_practice_area"`
 	MatterStageID   *int64       `csv:"matter_stage_id" validate:"omitempty,gt=0" lookup:"matterStages" name:"matter_stage"`
 	OfficeID        *int64       `csv:"office_id" validate:"omitempty,gt=0" lookup:"offices" name:"office"`
+	Status          string       `csv:"status" validate:"omitempty,oneof=open pending closed archived"`
 	DateOpened      *models.Date `csv:"date_opened"`
-	DateClosed      *models.Date `csv:"date_closed"`
+	DateClosed      *models.Date `csv:"date_closed" validate:"required_if=Status closed,excluded_if=Status open,excluded_if=Status pending"`
 	IncidentDate    *models.Date `csv:"incident_date"`
 	Tags            []string     `csv:"tags" validate:"omitempty,dive,max=50"`
 	Audit

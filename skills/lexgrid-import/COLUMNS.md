@@ -219,8 +219,9 @@ Each file's first row is the header. Column order doesn't matter, and optional c
 | `sub_practice_area_id` | integer |  | `gt=0` | metadata.json subPracticeAreas id |
 | `matter_stage_id` | integer |  | `gt=0` | metadata.json matterStages id |
 | `office_id` | integer |  | `gt=0` | metadata.json offices id |
+| `status` | text |  | `oneof=open pending closed archived` |  |
 | `date_opened` | date |  |  |  |
-| `date_closed` | date |  |  |  |
+| `date_closed` | date |  | `required_if=status closed, excluded_if=status open, excluded_if=status pending` |  |
 | `incident_date` | date |  |  |  |
 | `tags` | list of text |  | `each max=50` |  |
 | `created_by` | text |  | `email` | member email |
